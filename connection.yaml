@@ -1,0 +1,9 @@
+type: bigquery
+project: tv-performance
+keyfile_json:
+  client_email: ${BQ_CLIENT_EMAIL}
+  private_key: ${BQ_PRIVATE_KEY}
+location: US
+dataset: tv_analytics
+datasets:
+  - tv_analytics

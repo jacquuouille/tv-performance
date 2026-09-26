@@ -1,0 +1,10 @@
+.evidence/
+
+# Credentials and local secrets
+*.key
+*.json
+*credentials*
+*secret*
+*backup*
+.env
+.env.*

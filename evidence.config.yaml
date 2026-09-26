@@ -1,0 +1,9 @@
+project:
+  name: "tv-performance"
+  evidence: "0.10.1"
+
+pages: ./pages
+
+# Random id so Evidence can count deployments of this project, not people. Remove to opt out: https://docs.evidence.studio/cli#telemetry
+telemetry:
+  id: "db7a1aa3-6102-40be-abe7-c3c8bcc35139"
