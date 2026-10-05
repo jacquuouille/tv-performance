@@ -9,6 +9,7 @@ target/
 .evidence/
 
 # Credentials and local secrets
+gcp-key.json
 *.key
 *.json
 *credentials*

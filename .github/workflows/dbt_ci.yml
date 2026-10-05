@@ -1,0 +1,76 @@
+name: dbt_stg_ci
+
+on:
+  push:
+    branches: [main, master]
+
+  pull_request:
+    branches: [main, master]
+
+  schedule:
+    - cron: '0 9 * * *'
+
+  workflow_dispatch:
+
+jobs:
+  run_dbt:
+    runs-on: ubuntu-latest
+
+    env:
+      DBT_PROFILES_DIR: ${{ github.workspace }}/profiles
+      GOOGLE_APPLICATION_CREDENTIALS: ${{ github.workspace }}/gcp-key.json
+
+    steps:
+
+      # 1. Checkout repository
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      # 2. Set up Python
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      # 3. Install dbt
+      - name: Install dbt
+        run: |
+          python -m pip install --upgrade pip
+          pip install "dbt-bigquery~=1.11.0"
+
+      # 4. Create temporary GCP credentials file
+      - name: Create GCP credentials file
+        run: |
+          printf '%s' '${{ secrets.GCP_SERVICE_ACCOUNT_KEY }}' > "$GOOGLE_APPLICATION_CREDENTIALS"
+
+      # 5. Create dbt profiles.yml
+      - name: Setup dbt profiles
+        run: |
+          mkdir -p "$DBT_PROFILES_DIR"
+
+          cat > "$DBT_PROFILES_DIR/profiles.yml" << EOF
+          default:
+            target: dev
+            outputs:
+              dev:
+                type: bigquery
+                method: service-account
+                project: tv-performance
+                dataset: tv_analytics
+                keyfile: "$GOOGLE_APPLICATION_CREDENTIALS"
+                threads: 4
+                timeout_seconds: 300
+                location: US
+          EOF
+
+      # 6. Install dbt packages
+      - name: dbt deps
+        run: dbt deps
+
+      # 7. Validate dbt configuration and connection
+      - name: dbt debug
+        run: dbt debug
+
+      # 8. Build models and run tests
+      - name: dbt build
+        run: dbt build
