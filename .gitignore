@@ -1,3 +1,11 @@
+# dbt
+dbt_packages/
+dbt_internal_packages/
+logs/
+target/
+.env
+
+# Evidence files 
 .evidence/
 
 # Credentials and local secrets
