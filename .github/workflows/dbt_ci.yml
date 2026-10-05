@@ -78,7 +78,8 @@ jobs:
         if: always()
         run: |
           if [ "${{ steps.dbt_build.outcome }}" == "success" ]; then
-            STATUS="✅ dbt CI completed successfully. Today's TV ratings are now live."
+            STATUS="✅ dbt CI completed successfully. 
+            🚀 Today's TV ratings are now live."
           else
             STATUS="❌ dbt CI failed with errors"
           fi
