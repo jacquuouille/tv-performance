@@ -81,4 +81,4 @@ sources:
               - not_null:
                   config:
                     severity: warn
-                    description: "Ratings score for the TV show for the 15-34 age demographic should not be null, but can be missing due to data collection issues.TEST"
+                    description: "Ratings score for the TV show for the 15-34 age demographic should not be null, but can be missing due to data collection issues."
