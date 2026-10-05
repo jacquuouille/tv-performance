@@ -78,9 +78,9 @@ jobs:
         if: always()
         run: |
           if [ "${{ steps.dbt_build.outcome }}" == "success" ]; then
-            STATUS="✅ dbt daily run succeeded for tv-performance"
+            STATUS="✅ dbt CI completed successfully. Today's TV ratings are now live."
           else
-            STATUS="❌ dbt daily run failed for tv-performance"
+            STATUS="❌ dbt CI failed with errors"
           fi
           curl -X POST -H 'Content-type: application/json' \
           --data '{"text":"'"$STATUS"' — '"${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"'"}' \
