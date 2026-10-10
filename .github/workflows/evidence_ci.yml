@@ -1,0 +1,56 @@
+name: Evidence CI
+run-name: Evidence validation (${{ github.event_name }}) by ${{ github.actor }}
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'pages/**'
+      - '.github/workflows/evidence_ci.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: evidence-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Install Evidence CLI
+        run: |
+          curl -fsSL https://evidence.studio/install.sh | sh
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+          export PATH="$HOME/.local/bin:$PATH"
+          evidence telemetry disable
+          evidence version
+
+      - name: Create connection.yaml
+        env:
+          GCP_KEY: ${{ secrets.GCP_SERVICE_ACCOUNT_KEY }}   # same secret as dbt Build
+        run: |
+          printf '%s' "$GCP_KEY" > evidence-bq-key.json
+          cat > connection.yaml << 'EOF'
+          type: bigquery
+          project: tv-performance
+          keyfile: ./evidence-bq-key.json
+          location: US
+          dataset: tv_analytics
+          datasets:
+            - tv_analytics
+          EOF
+
+      - name: Validate Evidence project
+        run: evidence validate
+
+      - name: Remove credentials
+        if: always()
+        run: rm -f evidence-bq-key.json connection.yaml
