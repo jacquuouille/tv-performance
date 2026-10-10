@@ -1,0 +1,44 @@
+version: 2
+
+models:
+  - name: fct_ratings
+    description: >
+      Incremental fact table of TV ratings. One row per show, air date,
+      show type and show part. Built from stg_tv_analytics__ratings by
+      overwriting a rolling 7-day window of partitions to capture late
+      corrections. Case study note: the source data ends in August 2026,
+      so incremental runs no longer reprocess anything. Use --full-refresh
+      to rebuild.
+    columns:
+      - name: rating_id
+        description: "Surrogate key of show_id, air_date, show_type and show_part_number"
+        data_tests: [unique, not_null]
+      - name: show_id
+        description: "Unique identifier for the TV show"
+      - name: show_name
+        description: "Display name of the TV show"
+      - name: season_number
+        description: "Season number of the show"
+      - name: week_number
+        description: "Broadcast week number"
+      - name: air_date
+        description: "Date the show aired (partition column)"
+        data_tests: [not_null]
+      - name: channel_name
+        description: "TV channel (lowercase)"
+      - name: show_type
+        description: "Type of show (daily, prime, daily_rerun)"
+      - name: show_part_number
+        description: "Part number of the show on that air date"
+      - name: num_viewers
+        description: "Number of viewers"
+      - name: pct_rating_total
+        description: "Overall rating"
+      - name: pct_rating_frda50
+        description: "Rating for the FRDA50 demographic"
+      - name: pct_rating_2549
+        description: "Rating for the 25-49 demographic"
+      - name: pct_rating_1524
+        description: "Rating for the 15-24 demographic"
+      - name: pct_rating_1534
+        description: "Rating for the 15-34 demographic"

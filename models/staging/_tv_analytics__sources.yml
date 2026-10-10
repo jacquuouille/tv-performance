@@ -1,0 +1,85 @@
+version: 2
+
+sources:
+  - name: tv_analytics
+    description: >
+      Raw TV ratings loaded daily by the sync-tv-ratings Cloud Function.
+      This is a case study project: the data ends in August 2026 and is no
+      longer refreshed, so source freshness checks are disabled (see config).
+    database: tv-performance
+    schema: tv_analytics
+    config:
+      # The dataset is a frozen snapshot ending in August 2026,
+      # so any freshness threshold would always fail.
+      #
+      #   loaded_at_field: "cast(date as timestamp)"
+      #   freshness:
+      #     warn_after: {count: 2, period: day}
+      #     error_after: {count: 4, period: day} 
+      freshness: null
+    tables:
+      - name: ratings
+        description: >
+          Raw daily TV ratings (one row per show, air date, show type and
+          show part). Historical case study data up to August 2026.
+        columns:
+          - name: show_id
+            description: "Unique identifier for the TV show"
+            data_tests: [not_null]
+          - name: show_name
+            description: >
+              Name of the TV show. Not tested at source: not_null is
+              checked in stg_tv_analytics__ratings.
+          - name: show_season
+            description: >
+              Season number of the TV show. Not tested at source: not_null
+              is checked in stg_tv_analytics__ratings.
+          - name: show_week
+            description: >
+              Week number of the show airing. Not tested at source: not_null
+              and the 1-53 range are checked in stg_tv_analytics__ratings.
+          - name: date
+            description: "Date when the rating was recorded"
+            data_tests: [not_null]
+          - name: channel
+            description: "TV channel on which the show aired"
+            data_tests: [not_null]
+          - name: show_type
+            description: "Type of show (daily, prime, daily_rerun)"
+            data_tests:
+              - not_null
+              - accepted_values:
+                  arguments:
+                    values: ['daily', 'prime', 'daily_rerun']
+          - name: show_part
+            description: "Part number of the show on that air date (1 or 2)"
+            data_tests: [not_null]
+          - name: views
+            description: >
+              Number of views for the TV show. Can be missing due to data
+              collection issues. Not tested at source: not_null (warn) is
+              checked in stg_tv_analytics__ratings.
+          - name: ratings
+            description: >
+              Overall ratings score for the TV show. Not tested at source:
+              not_null (warn) is checked in stg_tv_analytics__ratings.
+          - name: ratings_frda50
+            description: >
+              Ratings score for the FRDA50 demographic. Can be missing due
+              to data collection issues. Not tested at source: not_null
+              (warn) is checked in stg_tv_analytics__ratings.
+          - name: rating_2549
+            description: >
+              Ratings score for the 25-49 demographic. Can be missing due
+              to data collection issues. Not tested at source: not_null
+              (warn) is checked in stg_tv_analytics__ratings.
+          - name: ratings_1524
+            description: >
+              Ratings score for the 15-24 demographic. Can be missing due
+              to data collection issues. Not tested at source: not_null
+              (warn) is checked in stg_tv_analytics__ratings.
+          - name: ratings1534
+            description: >
+              Ratings score for the 15-34 demographic. Can be missing due
+              to data collection issues. Not tested at source: not_null
+              (warn) is checked in stg_tv_analytics__ratings.

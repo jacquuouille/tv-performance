@@ -1,54 +1,60 @@
-name: dbt_stg_ci
+name: dbt Build
+run-name: dbt build (${{ github.event_name }}) by ${{ github.actor }}
 
 on:
   push:
-    branches: [ main, master ]
+    branches: [main]
   pull_request:
-    branches: [ main, master ]
+    branches: [main]
   schedule:
-    - cron: '0 9 * * *'  # Runs daily at 9am UTC
-  workflow_dispatch:  # Allows manual triggering of the workflow
+    - cron: '0 9 * * *'  # Daily at 09:00 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: dbt-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
-  run_dbt:
+  dbt_build:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
 
     env:
       DBT_PROFILES_DIR: ${{ github.workspace }}/profiles
       GOOGLE_APPLICATION_CREDENTIALS: ${{ github.workspace }}/gcp-key.json
+      # PRs build into an isolated dataset; main/schedule/manual runs use prod
+      DBT_TARGET: ${{ github.event_name == 'pull_request' && 'ci' || 'prod' }}
 
     steps:
-      # 1. Checkout repo
-      - name: Checkout Code
+      - name: Checkout code
         uses: actions/checkout@v4
 
-      # 2. Set up Python
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
           python-version: "3.11"
 
-      #  3. Install dbt + BigQuery adapter
-      - name: Install Dependencies
+      - name: Install dbt
         run: |
           pip install --upgrade pip
           pip install "dbt-bigquery~=1.11.0"
 
-      # 4. Create GCP credentials file from secret
       - name: Create GCP credentials file
-        run: |
-          echo '${{ secrets.GCP_SERVICE_ACCOUNT_KEY }}' > gcp-key.json
+        env:
+          GCP_KEY: ${{ secrets.GCP_SERVICE_ACCOUNT_KEY }}
+        run: printf '%s' "$GCP_KEY" > gcp-key.json
 
-      # 5. Create dbt profiles directory + file
-      - name: Setup dbt profiles
+      - name: Set up dbt profile
         run: |
           mkdir -p profiles
-
-          cat > profiles/profiles.yml << EOF
+          cat > profiles/profiles.yml << 'EOF'
           default:
-            target: dev
+            target: prod
             outputs:
-              dev:
+              prod:
                 type: bigquery
                 method: service-account
                 project: tv-performance
@@ -57,32 +63,41 @@ jobs:
                 threads: 4
                 timeout_seconds: 300
                 location: US
+              ci:
+                type: bigquery
+                method: service-account
+                project: tv-performance
+                dataset: dbt_ci
+                keyfile: "{{ env_var('GOOGLE_APPLICATION_CREDENTIALS') }}"
+                threads: 4
+                timeout_seconds: 300
+                location: US
           EOF
 
-      # 6. Install dbt dependencies
       - name: dbt deps
         run: dbt deps
 
-      # 7. Debug connection
       - name: dbt debug
-        run: dbt debug
+        run: dbt debug --target "$DBT_TARGET"
 
-      # 8. Run dbt build (models + tests)
-      - name: Run dbt build
-        id: dbt_build
-        run: |
-          dbt build
+      - name: dbt build (models + tests)
+        run: dbt build --target "$DBT_TARGET"
 
-      # 9. Notify Slack on success or failure
-      - name: Notify Slack
+      - name: Remove credentials file
         if: always()
+        run: rm -f gcp-key.json
+
+      - name: Notify Slack
+        if: ${{ !cancelled() && github.event_name != 'pull_request' }}
+        env:
+          SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
+          JOB_STATUS: ${{ job.status }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
-          if [ "${{ steps.dbt_build.outcome }}" == "success" ]; then
-            STATUS=" ✅  dbt CI completed successfully. 
-          🚀  Today's TV ratings are now live."
+          if [ "$JOB_STATUS" = "success" ]; then
+            TEXT="✅ dbt build succeeded"
           else
-            STATUS="❌ dbt CI failed with errors"
+            TEXT="❌ dbt build failed"
           fi
-          curl -X POST -H 'Content-type: application/json' \
-          --data '{"text":"'"$STATUS"' — '"${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"'"}' \
-          ${{ secrets.SLACK_WEBHOOK_URL }}
+          jq -n --arg text "$TEXT — $RUN_URL" '{text: $text}' \
+            | curl -sS -X POST -H 'Content-type: application/json' --data @- "$SLACK_WEBHOOK_URL"
