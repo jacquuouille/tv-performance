@@ -33,5 +33,8 @@ clean-targets:         # directories to be removed by `dbt clean`
 # using the `{{ config(...) }}` macro.
 
 models:
-  tv_performance:
-    +materialized: view
+  your_project_name:
+    staging:
+      +materialized: view
+    marts:
+      +materialized: table
