@@ -95,9 +95,10 @@ jobs:
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
           if [ "$JOB_STATUS" = "success" ]; then
-            TEXT="✅ dbt build succeeded"
+            TEXT=" ✅  dbt CI completed successfully. 
+          🚀  Today's TV ratings are now live."
           else
-            TEXT="❌ dbt build failed"
+            TEXT="❌ dbt CI failed with errors"
           fi
           jq -n --arg text "$TEXT — $RUN_URL" '{text: $text}' \
             | curl -sS -X POST -H 'Content-type: application/json' --data @- "$SLACK_WEBHOOK_URL"
