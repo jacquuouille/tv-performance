@@ -7,6 +7,10 @@ on:
     paths:
       - 'pages/**'
       - '.github/workflows/evidence_ci.yml'
+  workflow_run:
+    workflows: ["dbt Build"]
+    types: [completed]
+    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -20,6 +24,12 @@ jobs:
   validate:
     runs-on: ubuntu-latest
     timeout-minutes: 10
+
+    # After a dbt run, only validate if dbt succeeded (dbt Build already
+    # sends its own Slack alert when it fails).
+    if: >
+      github.event_name != 'workflow_run' ||
+      github.event.workflow_run.conclusion == 'success'
 
     steps:
       - name: Checkout code
@@ -35,7 +45,7 @@ jobs:
 
       - name: Create connection.yaml
         env:
-          GCP_KEY: ${{ secrets.GCP_SERVICE_ACCOUNT_KEY }}   # same secret as dbt Build
+          GCP_KEY: ${{ secrets.GCP_SERVICE_ACCOUNT_KEY }}
         run: |
           printf '%s' "$GCP_KEY" > evidence-bq-key.json
           cat > connection.yaml << 'EOF'
@@ -54,3 +64,19 @@ jobs:
       - name: Remove credentials
         if: always()
         run: rm -f evidence-bq-key.json connection.yaml
+
+      - name: Notify Slack
+        if: ${{ !cancelled() && github.event_name != 'pull_request' }}
+        env:
+          SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
+          JOB_STATUS: ${{ job.status }}
+          TRIGGER: ${{ github.event_name == 'workflow_run' && 'after the daily dbt build' || 'manual run' }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          if [ "$JOB_STATUS" = "success" ]; then
+            TEXT="✅ Evidence dashboard validated successfully ($TRIGGER)"
+          else
+            TEXT="❌ Evidence dashboard validation failed ($TRIGGER)"
+          fi
+          jq -n --arg text "$TEXT — $RUN_URL" '{text: $text}' \
+            | curl -sS --fail -X POST -H 'Content-type: application/json' --data @- "$SLACK_WEBHOOK_URL"
