@@ -19,3 +19,5 @@ gcp-key.json
 .env.*
 .vercel
 .env*
+.vercel
+.env*.local
