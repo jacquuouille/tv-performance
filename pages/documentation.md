@@ -1,3 +1,8 @@
+---
+title: Documentation
+sidebar_position: 4
+--- 
+
 # Documentation
 
 This document describes the two pages currently available in the TV Ratings Dashboard Evidence dashboard: **Overview** and **Daily**. 

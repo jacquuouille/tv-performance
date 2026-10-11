@@ -42,6 +42,8 @@ The show was broadcast only on TFX during Season 13. TMC has no data for this se
     /%}
 {% /row %}
 
+## Daily Audience KPIs
+
 {% big_value  
     metric="daily_avg_viewers"
     where="season_number = CAST({{season_filter.selected}} AS INT64) and upper(channel_name) = {{channel_filter.selected}}"
@@ -182,6 +184,17 @@ The show was broadcast only on TFX during Season 13. TMC has no data for this se
     {% /table %}
 {% /row %}
 
+{% accordion %}
+  ...
+{% /accordion %}
+
+## Target Audience Trends Analysis
+#### Choose a target audience, then spot which days and weeks perform best. 
+
+{% accordion %}
+  ...
+{% /accordion %}
+
 ```sql targets_listing
     select
       distinct target
@@ -260,7 +273,7 @@ The show was broadcast only on TFX during Season 13. TMC has no data for this se
         color_scale = ["#f7fafc", "#a4b8fc"]
     }
     title="Daily Ratings by Day of Week Over the Season"
-    info="Rows are numbered by week"
+    subtitle="Each row represents one week of the season"
     height=700
 /%} 
 
