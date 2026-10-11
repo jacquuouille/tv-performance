@@ -95,8 +95,7 @@ jobs:
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
           if [ "$JOB_STATUS" = "success" ]; then
-            TEXT=" ✅  dbt CI completed successfully. 
-          🚀  Today's TV ratings are now live."
+            TEXT=" ✅ dbt CI completed successfully. Today's TV ratings are now live."
           else
             TEXT="❌ dbt CI failed with errors"
           fi

@@ -1,6 +1,0 @@
-type: bigquery
-project: tv-performance
-keyfile: /Users/jacquuouille/Downloads/tv-performance-92eef05efb7a.json
-dataset: tv_analytics
-datasets:
-  - tv_analytics
