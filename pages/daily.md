@@ -1,7 +1,7 @@
 ---
 title: Daily
 sidebar_position: 2
----
+--- 
 
 # Daily 
 A snapshot of daily ratings performance for the selected season of the French TV show 👁️, with performance filterable by channel.
