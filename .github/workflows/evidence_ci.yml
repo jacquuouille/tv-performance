@@ -5,7 +5,7 @@ on:
   pull_request:
     branches: [main]
     paths:
-      - 'pages/**'
+      - 'reports/**'
       - '.github/workflows/evidence_ci.yml'
   workflow_run:
     workflows: ["dbt Build"]
@@ -30,6 +30,10 @@ jobs:
     if: >
       github.event_name != 'workflow_run' ||
       github.event.workflow_run.conclusion == 'success'
+
+    defaults:
+      run:
+        working-directory: reports
 
     steps:
       - name: Checkout code
@@ -70,13 +74,12 @@ jobs:
         env:
           SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
           JOB_STATUS: ${{ job.status }}
-          TRIGGER: ${{ github.event_name == 'workflow_run' && 'after the daily dbt build' || 'manual run' }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
           if [ "$JOB_STATUS" = "success" ]; then
-            TEXT="✅ Evidence dashboard validated successfully ($TRIGGER)"
+            TEXT="✅ Evidence dashboard updated successfully"
           else
-            TEXT="❌ Evidence dashboard validation failed ($TRIGGER)"
+            TEXT="❌ Evidence dashboard validation failed"
           fi
           jq -n --arg text "$TEXT — $RUN_URL" '{text: $text}' \
             | curl -sS --fail -X POST -H 'Content-type: application/json' --data @- "$SLACK_WEBHOOK_URL"
