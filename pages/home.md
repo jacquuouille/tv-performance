@@ -27,7 +27,7 @@ Evolution of audience viewership and ratings across the season, daily and prime 
 ## Audience KPIs
 
 {% big_value  
-    metric="weekly_daily_viewers_coalesced"
+    metric="daily_avg_viewers_primary_channel"
     where="season_number = CAST({{season_filter.selected}} AS INT64)"
     fmt="num0"
     info="Only TMC for season 14"
@@ -35,7 +35,7 @@ Evolution of audience viewership and ratings across the season, daily and prime 
 /%}
 
 {% big_value
-    metric="weekly_daily_rating_coalesced"
+    metric="daily_avg_rating_4plus_primary_channel"
     where="season_number = CAST({{season_filter.selected}} AS INT64)"
     fmt="pct1"
     info="Only TMC for season 14"
@@ -43,14 +43,14 @@ Evolution of audience viewership and ratings across the season, daily and prime 
 /%}
 
 {% big_value  
-    metric="weekly_prime_viewers_coalesced"
+    metric="prime_avg_viewers_primary_channel"
     where="season_number = CAST({{season_filter.selected}} AS INT64)"
     fmt="num0"
     text_size="3xl"
 /%}
 
 {% big_value
-    metric="weekly_prime_rating_coalesced"
+    metric="prime_avg_rating_4plus_primary_channel"
     where="season_number = CAST({{season_filter.selected}} AS INT64)"
     fmt="pct1"
     text_size="3xl"
@@ -79,12 +79,12 @@ Evolution of audience viewership and ratings across the season, daily and prime 
         }
     %}
         {% bar
-            metric="weekly_daily_viewers_coalesced"
+            metric="daily_avg_viewers_primary_channel"
             data_labels={ position="above" fmt="num0k" show_overlap=false }
             echarts_options={ barWidth="100%"}
         /%}
         {% line
-            metric="weekly_daily_rating_coalesced"
+            metric="daily_avg_rating_4plus_primary_channel"
             axis="y2"
             data_labels={ position="above" fmt="pct1" show_overlap=false }
             echarts_options={
@@ -96,7 +96,7 @@ Evolution of audience viewership and ratings across the season, daily and prime 
 
 {% line_break /%}
     {% bar_chart
-        metric="daily_average_viewers"
+        metric="daily_avg_viewers"
         x="week_number"
         x_fmt="num0"
         x_axis_options={ 
@@ -137,11 +137,11 @@ Evolution of audience viewership and ratings across the season, daily and prime 
         }
     %}
         {% bar
-            metric="weekly_prime_viewers_coalesced"
+            metric="prime_avg_viewers_primary_channel"
             data_labels={ position="above" fmt="num0k" show_overlap=false }
         /%}
         {% line
-            metric="weekly_prime_rating_coalesced"
+            metric="prime_avg_rating_4plus_primary_channel"
             axis="y2"
             data_labels={ position="above" fmt="pct1" show_overlap=false }
             echarts_options={
@@ -156,7 +156,7 @@ Evolution of audience viewership and ratings across the season, daily and prime 
     {% /combo_chart %}
     {% line_break /%}
     {% bar_chart
-        metric="prime_average_viewers"
+        metric="prime_avg_viewers"
         x="week_label"
         x_axis_options={ 
             title = "Week"
