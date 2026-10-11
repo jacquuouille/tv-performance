@@ -6,9 +6,11 @@ on:
     branches: [main]
     paths:
       - 'pages/**'
+      - 'metrics/**'
+      - 'connection.yaml'
       - '.github/workflows/evidence_ci.yml'
   workflow_run:
-    workflows: ["dbt Build"]        # must match the dbt workflow's name exactly
+    workflows: ["dbt Build"]
     types: [completed]
     branches: [main]
   workflow_dispatch:
@@ -43,40 +45,31 @@ jobs:
           evidence telemetry disable
           evidence version
 
-      - name: Create connection.yaml
+      - name: Set BigQuery credentials
         env:
           GCP_KEY: ${{ secrets.GCP_SERVICE_ACCOUNT_KEY }}
         run: |
-          printf '%s' "$GCP_KEY" > evidence-bq-key.json
-          cat > connection.yaml << 'EOF'
-          type: bigquery
-          project: tv-performance
-          keyfile: ./evidence-bq-key.json
-          location: US
-          dataset: tv_analytics
-          datasets:
-            - tv_analytics
-          EOF
+          {
+            echo "BQ_CLIENT_EMAIL=$(jq -r .client_email <<< "$GCP_KEY")"
+            echo "BQ_PRIVATE_KEY<<KEY_EOF"
+            jq -r .private_key <<< "$GCP_KEY"
+            echo "KEY_EOF"
+          } >> "$GITHUB_ENV"
 
       - name: Validate Evidence project
         run: evidence validate
-
-      - name: Remove credentials
-        if: always()
-        run: rm -f evidence-bq-key.json connection.yaml
 
       - name: Notify Slack
         if: ${{ !cancelled() && github.event_name != 'pull_request' }}
         env:
           SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
           JOB_STATUS: ${{ job.status }}
-          TRIGGER: ${{ github.event_name == 'workflow_run' && 'after the daily dbt build' || 'manual run' }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
           if [ "$JOB_STATUS" = "success" ]; then
-            TEXT="✅ Evidence dashboard validated successfully ($TRIGGER)"
+            TEXT="✅ Evidence dashboard updated successfully"
           else
-            TEXT="❌ Evidence dashboard validation failed ($TRIGGER)"
+            TEXT="❌ Evidence dashboard validation failed"
           fi
           jq -n --arg text "$TEXT — $RUN_URL" '{text: $text}' \
             | curl -sS --fail -X POST -H 'Content-type: application/json' --data @- "$SLACK_WEBHOOK_URL"
