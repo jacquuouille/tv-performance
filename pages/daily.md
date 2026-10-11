@@ -208,7 +208,7 @@ The show was broadcast only on TFX during Season 13. TMC has no data for this se
     data="targets_listing" 
     value_column="target" 
     title="Target" 
-    initial_value="4+"
+    initial_value="25-49"
     icon="users"
     width=25
     info="Only 4+ is available for TFX in Season 14"
@@ -250,18 +250,18 @@ The show was broadcast only on TFX during Season 13. TMC has no data for this se
 
 {% heatmap
     data="wod_ratings"
-    x="week_number"
+    x="day_of_week"
     x_sort="asc"
-    y="day_of_week"
+    y="week_number"
     y_sort="asc"
-    x_axis_title="Season Week"
     value="avg_ratings"
     value_fmt="num1"
     chart_options={
         color_scale = ["#f7fafc", "#a4b8fc"]
     }
     title="Daily Ratings by Day of Week Over the Season"
-    height=500
+    info="Rows are numbered by week"
+    height=700
 /%} 
 
 ```sql wow_ratings

@@ -34,9 +34,9 @@ metrics:
     fmt: pct1
     label: Rating 4+
     description: >
-      Average 4+ rating of the daily show on its primary channel (TMC
-      preferred, TFX as fallback). Source ratings are in percentage points and
-      are divided by 100 for percentage formatting.
+      Average 4+ rating of the daily show on its primary channel. TMC for Season 14 (TFX 
+      only rebroadcasts the show; TFX for Season 13 (the show was not broadcast on TMC).
+      Source ratings are in percentage points and are divided by 100 for percentage formatting.
 
   prime_avg_viewers_primary_channel:
     sql: >
@@ -48,7 +48,8 @@ metrics:
     label: Viewers
     description: >
       Average viewers of the prime show on its primary channel, rounded up to
-      the nearest 100 (TMC preferred, TFX as fallback).
+      the nearest 100. TMC for Season 14 (TFX only rebroadcasts the show); TFX for Season 13 
+      (the show was not broadcast on TMC).
 
   prime_avg_rating_4plus_primary_channel:
     sql: >
@@ -59,8 +60,8 @@ metrics:
     fmt: pct1
     label: Rating 4+
     description: >
-      Average 4+ rating of the prime show on its primary channel (TMC
-      preferred, TFX as fallback for seasons only aired there).
+      Average 4+ rating of the prime show on its primary channel. TMC for Season 14 (TFX only 
+      rebroadcasts the show); TFX for Season 13 (the show was not broadcast on TMC).
 
   daily_avg_viewers:
     sql: ceil(avg(num_viewers) / 100) * 100
