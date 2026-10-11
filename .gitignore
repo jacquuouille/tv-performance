@@ -17,3 +17,5 @@ gcp-key.json
 *backup*
 .env
 .env.*
+.vercel
+.env*
