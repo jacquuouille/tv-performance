@@ -1,0 +1,176 @@
+---
+title: Overview
+---
+
+# Overview
+Evolution of audience viewership and ratings across the season, daily and prime shows. 
+
+{% accordion %}
+  ...
+{% /accordion %}
+
+```sql season_options
+    select distinct season_number 
+    from tv_analytics.fct_ratings 
+```
+
+{% dropdown 
+    id="season_filter" 
+    data="season_options" 
+    value_column="season_number" 
+    title="Season"
+    initial_value=14
+    icon="play"
+    width=32
+/%}
+
+## Audience KPIs
+
+{% big_value  
+    metric="weekly_daily_viewers_coalesced"
+    where="season_number = CAST({{season_filter.selected}} AS INT64)"
+    fmt="num0"
+    info="Only TMC for season 14"
+    text_size="3xl"
+/%}
+
+{% big_value
+    metric="weekly_daily_rating_coalesced"
+    where="season_number = CAST({{season_filter.selected}} AS INT64)"
+    fmt="pct1"
+    info="Only TMC for season 14"
+    text_size="3xl"
+/%}
+
+{% big_value  
+    metric="weekly_prime_viewers_coalesced"
+    where="season_number = CAST({{season_filter.selected}} AS INT64)"
+    fmt="num0"
+    text_size="3xl"
+/%}
+
+{% big_value
+    metric="weekly_prime_rating_coalesced"
+    where="season_number = CAST({{season_filter.selected}} AS INT64)"
+    fmt="pct1"
+    text_size="3xl"
+/%}
+
+{% tabs variant="well" full_width=true %}
+    {% tab title="Daily" icon="trending-up" %}
+    {% line_break /%}
+    {% combo_chart 
+        x="week_number"
+        x_fmt="num0"
+        x_axis_options={
+            title = "Week"
+            label_wrap=true
+        }
+        y2_fmt="pct0"
+        where="season_number = CAST({{season_filter.selected}} AS INT64)"
+        title="Daily Audience Performance"
+        subtitle="TMC only for season 14, TFX for season 13"
+        height=350
+        chart_options={ color_palette=["#a4b8fc", "#1117267d"] }
+        echarts_series_options={
+            symbol="circle"
+            symbolSize=9
+            lineStyle={ width=3 }
+        }
+    %}
+        {% bar
+            metric="weekly_daily_viewers_coalesced"
+            data_labels={ position="above" fmt="num0k" show_overlap=false }
+            echarts_options={ barWidth="100%"}
+        /%}
+        {% line
+            metric="weekly_daily_rating_coalesced"
+            axis="y2"
+            data_labels={ position="above" fmt="pct1" show_overlap=false }
+            echarts_options={
+                lineStyle={color="#1117267d" }
+                itemStyle={color="#ffffff" borderColor="#1117267d" borderWidth=2 }
+            }
+        /%}
+    {% /combo_chart %}
+
+{% line_break /%}
+    {% bar_chart
+        metric="daily_average_viewers"
+        x="week_number"
+        x_fmt="num0"
+        x_axis_options={ 
+            title = "Week"
+        }
+        y_fmt="num0k"
+        series="upper(channel_name)"
+        where="season_number = CAST({{season_filter.selected}} AS INT64) and show_type != 'prime'"
+        title="Daily Audience Performance by Channel"
+        series_order=["TMC", "TFX"]
+        height=350
+        data_labels={ position="middle" fmt="num0k" show_overlap=false }
+        chart_options={ color_palette=["#a4b8fc", "#111726ae"] }
+        tooltip_fields=[
+            { value="sum(avg(num_viewers)) over (partition by week_number)" label="Total" fmt="num0k" }
+        ]
+    /%}
+{% /tab %}
+
+{% tab title="Prime" icon="video" %}
+{% line_break /%}
+    {% combo_chart 
+        x="week_number"
+        x_fmt="num0"
+        x_axis_options={ 
+            title = "Week"
+        }
+        where="season_number = CAST({{season_filter.selected}} AS INT64) and week_number > 1"
+        y2_fmt="pct0"
+        title="Prime Audience Trend"
+        subtitle="Average across episode (parts 1 & 2)"
+        height=350
+        chart_options={ color_palette=["#a4b8fc", "#1117267d"] }
+        echarts_series_options={
+            symbol="circle"
+            symbolSize=9
+            lineStyle={ width=3 }
+        }
+    %}
+        {% bar
+            metric="weekly_prime_viewers_coalesced"
+            data_labels={ position="above" fmt="num0k" show_overlap=false }
+        /%}
+        {% line
+            metric="weekly_prime_rating_coalesced"
+            axis="y2"
+            data_labels={ position="above" fmt="pct1" show_overlap=false }
+            echarts_options={
+                lineStyle={ color="#1117267d" }
+                itemStyle={
+                    color="#ffffff"
+                    borderColor="#1117267d"
+                    borderWidth=2
+                }
+            }
+        /%}
+    {% /combo_chart %}
+    {% line_break /%}
+    {% bar_chart
+        metric="prime_average_viewers"
+        x="week_label"
+        x_axis_options={ 
+            title = "Week"
+        }
+        y_fmt="num0k"
+        series="show_part"
+        stacked=false
+        x_sort="data"
+        where="season_number = CAST({{season_filter.selected}} AS INT64) and week_number > 1"
+        title="Prime Audience Trend by Part"
+        subtitle="Parts 1 vs. 2"
+        height=350
+        data_labels={ position="above" fmt="num0k" }
+        chart_options={ color_palette=["#a4b8fc", "#111726be"] }
+    /%}
+{% /tab %}
+{% /tabs %}

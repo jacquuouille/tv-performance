@@ -1,0 +1,102 @@
+base: tv_analytics.fct_ratings
+date: air_date
+
+dimensions:
+  season: show_number
+  week: week_number
+  week_label: cast(week_number as string)
+  channel: channel_name
+  show: show_name
+  show_type: show_type
+  show_part: show_part_number
+  day_of_week: format_date('%u-%A', air_date)
+
+metrics:
+  weekly_daily_viewers_coalesced:
+    sql: >
+      ceil(coalesce(
+        avg(case when channel_name = 'tmc' and show_type != 'prime' then num_viewers end),
+        avg(case when channel_name = 'tfx' and show_type != 'prime' then num_viewers end)
+      ) /100 ) * 100
+    fmt: num0k
+    label: Viewers
+    description: Weekly average daily viewers (TMC for Season 14, where TFX is rebroadcasting the show; TFX for Season 13, where the show was not broadcast on TMC.)
+
+  weekly_daily_rating_coalesced:
+    sql: >
+      coalesce(
+        avg(case when channel_name = 'tmc' and show_type != 'prime' then pct_rating_total end),
+        avg(case when channel_name = 'tfx' and show_type != 'prime' then pct_rating_total end)
+      ) / 100 
+    fmt: num0k
+    label: Rating 4+
+    description: Weekly average daily rating (TMC for Season 14, where TFX is rebroadcasting the show; TFX for Season 13, where the show was not broadcast on TMC.)
+
+  weekly_prime_viewers_coalesced:
+    sql: >
+      ceil(coalesce(
+        avg(case when channel_name = 'tmc' and show_type = 'prime' then num_viewers end),
+        avg(case when channel_name = 'tfx' and show_type = 'prime' then num_viewers end)
+      ) /100 ) * 100
+    fmt: num0k
+    label: Viewers
+    description: Weekly average prime viewers (TMC for Season 14, where TFX is rebroadcasting the show; TFX for Season 13, where the show was not broadcast on TMC.)
+
+  weekly_prime_rating_coalesced:
+    sql: >
+      coalesce(
+        avg(case when channel_name = 'tmc' and show_type = 'prime' then pct_rating_total end),
+        avg(case when channel_name = 'tfx' and show_type = 'prime' then pct_rating_total end)
+      ) / 100
+    fmt: pct1
+    label: Rating 4+
+    description: Weekly average prime rating for the active season's channel — TMC preferred, TFX as fallback for seasons only aired there.
+
+  daily_average_viewers:
+    sql: ceil(avg(num_viewers)/100) * 100
+    filter: show_type != 'prime' and channel_name != 'tf1'
+    fmt: num0
+    label: Viewers
+    description: Average audience across the underlying rating observations.
+
+  prime_average_viewers:
+    sql: ceil(avg(num_viewers)/100) * 100
+    filter: show_type = 'prime' and channel_name != 'tf1' and CAST(week_number AS INT64) > 1
+    fmt: num0
+    label: Viewers
+    description: Average audience across the underlying rating observations.
+
+  daily_average_rating_4plus:
+    sql: avg(pct_rating_total) / 100
+    filter: show_type != 'prime'
+    fmt: pct1
+    label: Rating 4+
+    description: Average total audience rating, expressed as a percentage.
+
+  daily_average_rating_frda50:
+    sql: avg(pct_rating_frda50) / 100
+    filter: show_type != 'prime'
+    fmt: pct1
+    label: Rating FRDA 50+
+    description: Average FRDA 50+ audience rating, expressed as a percentage.
+
+  daily_average_rating_2549:
+    sql: avg(pct_rating_2549) / 100
+    filter: show_type != 'prime'
+    fmt: pct1
+    label: Rating 25–49
+    description: Average 25–49 audience rating, expressed as a percentage.
+
+  daily_average_rating_1524:
+    sql: avg(pct_rating_1524) / 100
+    filter: show_type != 'prime'
+    fmt: pct1
+    label: Rating 15–24
+    description: Average 15–24 audience rating, expressed as a percentage.
+
+  daily_average_rating_1534:
+    sql: avg(pct_rating_1534) / 100
+    filter: show_type != 'prime'
+    fmt: pct1
+    label: Rating 15–34
+    description: Average 15–34 audience rating, expressed as a percentage.
