@@ -25,7 +25,6 @@ jobs:
     env:
       DBT_PROFILES_DIR: ${{ github.workspace }}/profiles
       GOOGLE_APPLICATION_CREDENTIALS: ${{ github.workspace }}/gcp-key.json
-      # PRs build into an isolated dataset; main/schedule/manual runs use prod
       DBT_TARGET: ${{ github.event_name == 'pull_request' && 'ci' || 'prod' }}
 
     steps:

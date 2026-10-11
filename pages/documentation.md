@@ -1,4 +1,4 @@
-# TV Ratings Dashboard — Documentation
+# Documentation
 
 This document describes the two pages currently available in the TV Ratings Dashboard Evidence dashboard: **Overview** and **Daily**. 
 Both pages report ratings and audience performance for the selected season of the tracked French TV show, sourced from the `tv-performance.tv_analytics.ratings` BigQuery table.
