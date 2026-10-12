@@ -3,8 +3,9 @@ title: Overview
 sidebar_position: 1
 ---
 
-# Overview
-Evolution of audience viewership and ratings across the season, daily and prime shows.
+# Audience Performance Overview
+Track viewership and ratings across the season, for daily and prime shows.
+
 
 {% accordion %}
   ...
@@ -69,7 +70,7 @@ Evolution of audience viewership and ratings across the season, daily and prime 
         }
         y2_fmt="pct0"
         where="season_number = CAST({{season_filter.selected}} AS INT64)"
-        title="Daily Audience Performance"
+        title="Weekly Audience Trend"
         subtitle="TMC only for season 14, TFX for season 13"
         height=350
         chart_options={ color_palette=["#a4b8fc", "#1117267d"] }
@@ -106,7 +107,7 @@ Evolution of audience viewership and ratings across the season, daily and prime 
         y_fmt="num0k"
         series="upper(channel_name)"
         where="season_number = CAST({{season_filter.selected}} AS INT64) and show_type != 'prime'"
-        title="Daily Audience Performance by Channel"
+        title="Weekly Audience Trend by Channel"
         series_order=["TMC", "TFX"]
         height=350
         data_labels={ position="middle" fmt="num0k" show_overlap=false }
@@ -127,7 +128,7 @@ Evolution of audience viewership and ratings across the season, daily and prime 
         }
         where="season_number = CAST({{season_filter.selected}} AS INT64) and week_number > 1"
         y2_fmt="pct0"
-        title="Prime Audience Trend"
+        title="Weekly Audience Trend"
         subtitle="Average across episode (parts 1 & 2)"
         height=350
         chart_options={ color_palette=["#a4b8fc", "#1117267d"] }
@@ -167,7 +168,7 @@ Evolution of audience viewership and ratings across the season, daily and prime 
         stacked=false
         x_sort="data"
         where="season_number = CAST({{season_filter.selected}} AS INT64) and week_number > 1"
-        title="Prime Audience Trend by Part"
+        title="Weekly Audience Trend by Show Part"
         subtitle="Parts 1 vs. 2"
         height=350
         data_labels={ position="above" fmt="num0k" }

@@ -3,8 +3,8 @@ title: Daily
 sidebar_position: 2
 --- 
 
-# Daily 
-A snapshot of daily ratings performance for the selected season of the French TV show 👁️, with performance filterable by channel.
+# Daily Audience Performance
+Track daily ratings performance for the selected season.
 
 {% callout type="info" title="Report Info"%} 
 The show was broadcast only on TFX during Season 13. TMC has no data for this season.
@@ -114,7 +114,7 @@ The show was broadcast only on TFX during Season 13. TMC has no data for this se
         chart_options={
             color_palette=["#a4b8fc", "#21252eae"]
         } 
-        title="Daily Audience Over the Season"
+        title="Daily Audience Trend"
     %}
         {% area
             y="viewers"
@@ -337,7 +337,7 @@ The show was broadcast only on TFX during Season 13. TMC has no data for this se
 }
     y="avg_ratings"
     y_fmt="pct1"
-    title="Avg. Daily Ratings Over the Season"
+    title="Weekly Ratings Trend"
     height=333
     width=65
     data_labels={

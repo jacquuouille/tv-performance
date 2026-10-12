@@ -1,15 +1,25 @@
 ---
 title: Analysis
-sidebar_position: 5
+sidebar_position: 4
 --- 
+
+# Agent Analytics
+
+{% callout type="info"%} 
+Built with Evidence's Analytics Agent, which answers questions and builds insights using the knowledge in this Evidence project. [More info](https://evidence.dev/product/analytics-agent)
+{% /callout %}  
+
+{% accordion %}
+  ...
+{% /accordion %}
 
 # Secret Story: Ratings Performance & Audience Skew
 
-A reach-adjusted comparison of Secret Story's two tracked seasons — Season 13 on TFX and Season 14 on TMC — using audience share rather than raw viewer counts.
+Because the two seasons didn’t air at the same time and on the same channel, **audience share** gives us the fairest picture of how each performed and it tells a different story.
 
 ## Season 14 (TMC) opens softer but overtakes Season 13 (TFX) as the run progresses
 
-Raw viewer counts aren't a fair season-over-season comparison here, since TFX and TMC don't reach the same size audience — a straight viewer-count gap conflates channel reach with the show's actual pull. Audience share (the percentage of everyone watching TV at that moment who tuned into Secret Story) controls for that, and it tells a different story: **Season 14 starts behind Season 13 but closes ahead of it**, and the reversal is clearest in prime.
+The effect is strongest in Prime, where audience share went from 24% below Season 13 in weeks 1–5 to 24% above it in weeks 6–9. Daily followed the same pattern with smaller gaps.
 
 | Slot | Period | Season 13 (TFX) avg. share | Season 14 (TMC) avg. share | Change |
 |---|---|---|---|---|
@@ -45,7 +55,3 @@ GROUP BY 1,2
 ORDER BY 1,2
 ```
 {% line_chart data="weekly_share_daily" x="week_number" y="avg_share" series="season" y_fmt="pct1" title="Daily episodes: weekly audience share, Season 13 vs. Season 14" /%}
-
-Both formats follow the same arc: Season 14 trails through roughly the first five weeks, then pulls even and ahead from week 6 on. The effect is stronger in prime (a 24-point swing from a 24% deficit to a 24% lead) than in daily (an 8% deficit narrowing to a 7% lead), but the direction is consistent — this reads as a season that builds momentum, not one that's fading against its predecessor.
-
-**Bottom line:** on a like-for-like, reach-adjusted basis, Season 14 is not underperforming Season 13 — it is a slower-building season that ends up ahead, particularly in prime.
