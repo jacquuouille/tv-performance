@@ -39,7 +39,6 @@ Evolution of audience viewership and ratings across the season, toggled between 
 
 > **Known issue:** Both charts on this page currently show a "No BigQuery datasets configured" warning, indicating the warehouse connection needs at least one dataset added under warehouse settings to enable schema introspection.
 
----
 {% /tab %}
     {% tab title="Daily Page" icon="video" %}
     {% line_break /%}
@@ -87,3 +86,18 @@ The show was broadcast only on **TFX** during Season 13, so **TMC has no data fo
 > **Known issue:** As on the Overview page, at least one chart/table on this page is affected by the missing BigQuery dataset configuration warning.    
     {% /tab %}
 {% /tabs %}
+
+{% row card=false align="center" %}
+    {% link_button
+        url="https://www.linkedin.com/in/jacques-hervochon-27448898"
+        title="Connect with me on LinkedIn"
+        new_tab=true
+        variant="primary"
+    /%} 
+    {% link_button
+        url="https://www.linkedin.com/in/jacques-hervochon-27448898"
+        title="Jacques Hervochon · Senior Data Analyst | Analytics Engineer · © 2026"
+        new_tab=true
+        variant="default"
+    /%} 
+{% /row %}

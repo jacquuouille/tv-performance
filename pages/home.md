@@ -6,7 +6,6 @@ sidebar_position: 1
 # Audience Performance Overview
 Track viewership and ratings across the season, for daily and prime shows.
 
-
 {% accordion %}
   ...
 {% /accordion %}
@@ -176,3 +175,30 @@ Track viewership and ratings across the season, for daily and prime shows.
     /%}
 {% /tab %}
 {% /tabs %}
+
+{% accordion %}
+  ...
+{% /accordion %}
+
+{% accordion %}
+  ...
+{% /accordion %}
+
+{% accordion %}
+  ...
+{% /accordion %}
+
+{% row card=false align="center" %}
+    {% link_button
+        url="https://www.linkedin.com/in/jacques-hervochon-27448898"
+        title="Connect with me on LinkedIn"
+        new_tab=true
+        variant="primary"
+    /%} 
+    {% link_button
+        url="https://www.linkedin.com/in/jacques-hervochon-27448898"
+        title="Jacques Hervochon · Senior Data Analyst | Analytics Engineer · © 2026"
+        new_tab=true
+        variant="default"
+    /%} 
+{% /row %}

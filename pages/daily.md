@@ -7,7 +7,8 @@ sidebar_position: 2
 Track daily ratings performance for the selected season.
 
 {% callout type="info" title="Report Info"%} 
-The show was broadcast only on TFX during Season 13. TMC has no data for this season.
+- The show was broadcast only on TFX during Season 13. TMC has no data for this season.
+- Only the 4+ audience data is available for TFX during Season 14.
 {% /callout %}
 
 ```sql season_options
@@ -212,7 +213,7 @@ The show was broadcast only on TFX during Season 13. TMC has no data for this se
     where 
         show_type != 'prime'
         and season_number = cast({{season_filter}} as int64)
-        and upper(channel_name) = {{channel_filter}}
+        -- and upper(channel_name) = {{channel_filter}}
         and target in ('4+', 'FRDA 50+', '25-49')
 ```
 
@@ -389,4 +390,31 @@ The show was broadcast only on TFX during Season 13. TMC has no data for this se
   /%}
 {% /table %}
 
+{% /row %}
+
+{% accordion %}
+  ...
+{% /accordion %}
+
+{% accordion %}
+  ...
+{% /accordion %}
+
+{% accordion %}
+  ...
+{% /accordion %}
+
+{% row card=false align="center" %}
+    {% link_button
+        url="https://www.linkedin.com/in/jacques-hervochon-27448898"
+        title="Connect with me on LinkedIn"
+        new_tab=true
+        variant="primary"
+    /%} 
+    {% link_button
+        url="https://www.linkedin.com/in/jacques-hervochon-27448898"
+        title="Jacques Hervochon · Senior Data Analyst | Analytics Engineer · © 2026"
+        new_tab=true
+        variant="default"
+    /%} 
 {% /row %}

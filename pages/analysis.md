@@ -55,3 +55,30 @@ GROUP BY 1,2
 ORDER BY 1,2
 ```
 {% line_chart data="weekly_share_daily" x="week_number" y="avg_share" series="season" y_fmt="pct1" title="Daily episodes: weekly audience share, Season 13 vs. Season 14" /%}
+
+{% accordion %}
+  ...
+{% /accordion %}
+
+{% accordion %}
+  ...
+{% /accordion %}
+
+{% accordion %}
+  ...
+{% /accordion %}
+
+{% row card=false align="center" %}
+    {% link_button
+        url="https://www.linkedin.com/in/jacques-hervochon-27448898"
+        title="Connect with me on LinkedIn"
+        new_tab=true
+        variant="primary"
+    /%} 
+    {% link_button
+        url="https://www.linkedin.com/in/jacques-hervochon-27448898"
+        title="Jacques Hervochon · Senior Data Analyst | Analytics Engineer · © 2026"
+        new_tab=true
+        variant="default"
+    /%} 
+{% /row %}
