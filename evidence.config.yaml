@@ -1,5 +1,5 @@
 project:
-  name: "TV RATINGS PERFORMANCE"
+  name: "TV RATINGS DASHBOARD"
   evidence: "0.10.1"
 
 pages: ./pages

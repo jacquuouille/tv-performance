@@ -3,8 +3,8 @@ title: Daily
 sidebar_position: 2
 --- 
 
-# Daily Audience Performance
-Track daily ratings performance for the selected season.
+# TV Ratings: Daily Shows
+Track daily viewership and share for daily shows for the selected season (**linear TV**, not streaming).
 
 {% callout type="info" title="Report Info"%} 
 - The show was broadcast only on TFX during Season 13. TMC has no data for this season.
@@ -43,7 +43,19 @@ Track daily ratings performance for the selected season.
     /%}
 {% /row %}
 
-## Daily Audience KPIs
+## Audience KPIs
+
+{% details
+    title="Metric Definitions"
+    open=false
+    open_mobile=false
+%}
+
+**Viewers**: Number of individual people or households watching a program.
+
+**Share**: Percentage of television households that are viewing a particular program during a given time period.
+
+{% /details %}
 
 {% big_value  
     metric="daily_avg_viewers"
@@ -132,7 +144,7 @@ Track daily ratings performance for the selected season.
         /%}
     {% /combo_chart %}
     {% table
-        title="Daily Audience Profile Over the Season"
+        title="Weekly Audience Share by Target"
         info="Only 4+ is available for TFX in Season 14"
         where="season_number = CAST({{season_filter.selected}} AS INT64) and upper(channel_name) = {{channel_filter.selected}}"
         width=35
@@ -213,7 +225,6 @@ Track daily ratings performance for the selected season.
     where 
         show_type != 'prime'
         and season_number = cast({{season_filter}} as int64)
-        -- and upper(channel_name) = {{channel_filter}}
         and target in ('4+', 'FRDA 50+', '25-49')
 ```
 
@@ -273,7 +284,7 @@ Track daily ratings performance for the selected season.
     chart_options={
         color_scale = ["#f7fafc", "#a4b8fc"]
     }
-    title="Daily Ratings by Day of Week Over the Season"
+    title="Weekly Audience Share by Day of Week"
     subtitle="Each row represents one week of the season"
     height=700
 /%} 
@@ -337,8 +348,11 @@ Track daily ratings performance for the selected season.
         title_position = "side"
 }
     y="avg_ratings"
+    y_axis_options={
+        title = "Share"
+    }
     y_fmt="pct1"
-    title="Weekly Ratings Trend"
+    title="Weekly Audience Share Trend"
     height=333
     width=65
     data_labels={
@@ -366,25 +380,26 @@ Track daily ratings performance for the selected season.
 {% table
   data="wow_ratings"
   width=15
-  title="WoW Ratings"
+  title="WoW Audience Share"
 %}
   {% dimension
-    value="week_number"
-    fmt="num0"
-    sort="asc"
+        value="week_number"
+        title="Season Week"
+        fmt="num0"
+        sort="asc"
   /%}
   {% measure
-    value="avg_ratings"
-    fmt="pct1"
-    viz="color"
-    title="Avg. Ratings"
-    color_options={
-      color_scale=["#e7ebf8", "#c2cffa", "#afc0f6", "#a4b8fc"]
-    }
+        value="avg_ratings"
+        fmt="pct1"
+        viz="color"
+        title="Share"
+        color_options={
+        color_scale=["#e7ebf8", "#c2cffa", "#afc0f6", "#a4b8fc"]
+        }
   /%}
   {% measure
     value="wow_pts"
-    title="WOW (points)"
+    title="WoW (points)"
     fmt="num1"
     viz="delta"
   /%}

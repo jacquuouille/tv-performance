@@ -13,7 +13,7 @@ Built with Evidence's Analytics Agent, which answers questions and builds insigh
   ...
 {% /accordion %}
 
-# Secret Story: Ratings Performance & Audience Skew
+# Secret Story: Viewership Performance & Share Audience Comparison
 
 Because the two seasons didn’t air at the same time and on the same channel, **audience share** gives us the fairest picture of how each performed and it tells a different story.
 
