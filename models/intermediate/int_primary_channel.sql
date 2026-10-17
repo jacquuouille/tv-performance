@@ -1,6 +1,6 @@
--- One row per season, week and show type: which channel counts as the main broadcast.
+-- One row per season, week and show type: which channel counts as the main broadcast (Main dashboard page).
 -- Season 14: TMC is the main channel, TFX is the rebroadcast channel.
--- Season 13: TMC is the only channel broadcasting the show for that season.
+-- Season 13: TFX is the only channel broadcasting the show for that season.
 
 
 select

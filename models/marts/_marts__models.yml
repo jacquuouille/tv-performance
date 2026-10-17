@@ -39,6 +39,11 @@ models:
       - name: pct_rating_1534
         description: "Rating for the 15-34 demographic"
 
+    tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns: [rating_id, season_number, week_number, air_date, channel_name, show_type, show_part_number]
+
   - name: rpt_ratings_by_target
     description: >
       One row per airing and target audience. Ratings from fct_ratings reshaped into a

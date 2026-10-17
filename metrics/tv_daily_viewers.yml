@@ -11,8 +11,10 @@ metrics:
     sql: avg(num_viewers)
     fmt: num0k
     label: Viewers
+    description: Average viewers per rating observation for the selected date, season, channel, and show type.
 
   daily_viewers_trend:
     sql: avg(viewers_trend)
     fmt: num0k
     label: Viewers Regression Trend
+    description: Regression-based trend in average viewers over time, used to show the underlying direction of audience performance.
