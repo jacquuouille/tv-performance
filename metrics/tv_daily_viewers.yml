@@ -8,7 +8,7 @@ dimensions:
 
 metrics:
   daily_viewers:
-    sql: avg(viewers)
+    sql: avg(num_viewers)
     fmt: num0k
     label: Viewers
 
