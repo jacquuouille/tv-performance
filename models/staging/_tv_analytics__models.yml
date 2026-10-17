@@ -77,10 +77,4 @@ models:
     tests:
       - dbt_utils.unique_combination_of_columns:
           arguments:
-            combination_of_columns:
-              - season_number
-              - week_number
-              - air_date
-              - channel_name
-              - show_type
-              - show_part_number
+            combination_of_columns: [season_number, week_number, show_type, air_date, channel_name, show_part_number]
