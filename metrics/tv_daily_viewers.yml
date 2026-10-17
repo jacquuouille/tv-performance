@@ -1,0 +1,18 @@
+base: tv_analytics.rpt_daily_viewers
+date: air_date
+
+dimensions:
+  season: season_number
+  channel: channel_name
+  show_type: show_type
+
+metrics:
+  daily_viewers:
+    sql: avg(viewers)
+    fmt: num0k
+    label: Viewers
+
+  daily_viewers_trend:
+    sql: avg(viewers_trend)
+    fmt: num0k
+    label: Viewers Regression Trend

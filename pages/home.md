@@ -48,7 +48,7 @@ Track viewership and share across the season, for daily and prime shows (**linea
 /%}
 
 {% big_value
-    metric="daily_avg_rating_4plus_primary_channel"
+    metric="daily_avg_rating_primary_channel"
     where="season_number = CAST({{season_filter.selected}} AS INT64)"
     fmt="pct1"
     info="Only TMC for season 14"
@@ -63,7 +63,7 @@ Track viewership and share across the season, for daily and prime shows (**linea
 /%}
 
 {% big_value
-    metric="prime_avg_rating_4plus_primary_channel"
+    metric="prime_avg_rating_primary_channel"
     where="season_number = CAST({{season_filter.selected}} AS INT64)"
     fmt="pct1"
     text_size="3xl"
@@ -107,7 +107,7 @@ Track viewership and share across the season, for daily and prime shows (**linea
             }
         /%}
         {% line
-        metric="daily_avg_rating_4plus_primary_channel"
+        metric="daily_avg_rating_primary_channel"
         axis="y2"
         data_labels={ 
             position="above" 
@@ -193,7 +193,7 @@ Track viewership and share across the season, for daily and prime shows (**linea
             }
         /%}
         {% line
-            metric="prime_avg_rating_4plus_primary_channel"
+            metric="prime_avg_rating_primary_channel"
             axis="y2"
             data_labels={ 
                 position="above" 
