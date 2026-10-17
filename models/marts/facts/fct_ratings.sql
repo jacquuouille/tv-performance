@@ -37,5 +37,5 @@ left join {{ ref('int_primary_channel') }} as p
     and r.show_type = p.show_type
 
 {% if is_incremental() %}
-where r.air_date >= date_sub(current_date(), interval {{ lookback_days }} month)
+where r.air_date >= date_sub(current_date(), interval {{ lookback_days }} day)
 {% endif %}
