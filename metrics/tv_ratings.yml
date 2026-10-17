@@ -1,117 +1,97 @@
-base: tv_analytics.fct_ratings
+base: tv_analytics.rpt_ratings_by_target
 date: air_date
 
 dimensions:
-  season: show_number
+  season: season_number
   week: week_number
   week_label: cast(week_number as string)
   channel: channel_name
-  show: show_name
   show_type: show_type
   show_part: show_part_number
-  day_of_week: format_date('%u-%A', air_date)
+  target: target
+  day_of_week: format_date('%u. %A', air_date)
 
 metrics:
   daily_avg_viewers_primary_channel:
-    sql: >
-      ceil(coalesce(
-        avg(case when channel_name = 'tmc' and show_type != 'prime' then num_viewers end),
-        avg(case when channel_name = 'tfx' and show_type != 'prime' then num_viewers end)
-      ) / 100) * 100
+    sql: ceil(avg(num_viewers) / 100) * 100
+    filter: show_type != 'prime' and is_primary_channel and target = '4+'
     fmt: num0k
     label: Viewers (Daily)
-    description: >
-      Average viewers of the daily show on its primary channel, rounded up to
-      the nearest 100. TMC for Season 14 (TFX only rebroadcasts the show);
-      TFX for Season 13 (the show was not broadcast on TMC).
-
-  daily_avg_rating_4plus_primary_channel:
-    sql: >
-      coalesce(
-        avg(case when channel_name = 'tmc' and show_type != 'prime' then pct_rating_total end),
-        avg(case when channel_name = 'tfx' and show_type != 'prime' then pct_rating_total end)
-      ) / 100
-    fmt: pct1
-    label: Share (Daily | 4+)
-    description: >
-      Average 4+ rating of the daily show on its primary channel. TMC for Season 14 (TFX 
-      only rebroadcasts the show; TFX for Season 13 (the show was not broadcast on TMC).
-      Source ratings are in percentage points and are divided by 100 for percentage formatting.
+    description: Average viewers of the daily show on its main channel, rounded up to the nearest 100.
 
   prime_avg_viewers_primary_channel:
-    sql: >
-      ceil(coalesce(
-        avg(case when channel_name = 'tmc' and show_type = 'prime' then num_viewers end),
-        avg(case when channel_name = 'tfx' and show_type = 'prime' then num_viewers end)
-      ) / 100) * 100
+    sql: ceil(avg(num_viewers) / 100) * 100
+    filter: show_type = 'prime' and is_primary_channel and target = '4+'
     fmt: num0k
     label: Viewers (Prime)
-    description: >
-      Average viewers of the prime show on its primary channel, rounded up to
-      the nearest 100. TMC for Season 14 (TFX only rebroadcasts the show); TFX for Season 13 
-      (the show was not broadcast on TMC).
+    description: Average viewers of the prime show on its main channel, rounded up to the nearest 100.
 
-  prime_avg_rating_4plus_primary_channel:
-    sql: >
-      coalesce(
-        avg(case when channel_name = 'tmc' and show_type = 'prime' then pct_rating_total end),
-        avg(case when channel_name = 'tfx' and show_type = 'prime' then pct_rating_total end)
-      ) / 100
+  daily_avg_rating_primary_channel:
+    sql: avg(audience_share)
+    filter: show_type != 'prime' and is_primary_channel and target = '4+'
+    fmt: pct1
+    label: Share (Daily | 4+)
+    description: Average 4+ share of the daily show on its main channel.
+
+  prime_avg_rating_primary_channel:
+    sql: avg(audience_share)
+    filter: show_type = 'prime' and is_primary_channel and target = '4+'
     fmt: pct1
     label: Share (Prime | 4+)
-    description: >
-      Average 4+ rating of the prime show on its primary channel. TMC for Season 14 (TFX only 
-      rebroadcasts the show); TFX for Season 13 (the show was not broadcast on TMC).
+    description: Average 4+ share of the prime show on its main channel.
 
   daily_avg_viewers:
     sql: ceil(avg(num_viewers) / 100) * 100
-    filter: show_type != 'prime' and channel_name != 'tf1'
+    filter: show_type != 'prime' and channel_name != 'tf1' and target = '4+'
     fmt: num0
     label: Viewers
-    description: >
-      Average viewers per rating observation for the daily show (excluding
-      TF1), rounded up to the nearest 100.
-
-  daily_avg_rating_4plus:
-    sql: avg(pct_rating_total) / 100
-    filter: show_type != 'prime'
-    fmt: pct1
-    label: Share (4+)
-    description: Average 4+ rating of the daily show.
-
-  daily_avg_rating_frda_50plus:
-    sql: avg(pct_rating_frda50) / 100
-    filter: show_type != 'prime'
-    fmt: pct1
-    label: Share (FRDA 50+)
-    description: Average FRDA 50+ rating of the daily show.
-
-  daily_avg_rating_25_49:
-    sql: avg(pct_rating_2549) / 100
-    filter: show_type != 'prime'
-    fmt: pct1
-    label: Share (25–49)
-    description: Average 25–49 rating of the daily show.
-
-  daily_avg_rating_15_24:
-    sql: avg(pct_rating_1524) / 100
-    filter: show_type != 'prime'
-    fmt: pct1
-    label: Share (15–24)
-    description: Average 15–24 rating of the daily show.
-
-  daily_avg_rating_15_34:
-    sql: avg(pct_rating_1534) / 100
-    filter: show_type != 'prime'
-    fmt: pct1
-    label: Share (15–34)
-    description: Average 15–34 rating of the daily show. 
+    description: Average viewers per airing of the daily show (excluding TF1), rounded up to the nearest 100.
 
   prime_avg_viewers:
     sql: ceil(avg(num_viewers) / 100) * 100
-    filter: show_type = 'prime' and channel_name != 'tf1' and week_number > 1
+    filter: show_type = 'prime' and channel_name != 'tf1' and week_number > 1 and target = '4+'
     fmt: num0
     label: Viewers
-    description: >
-      Average viewers per rating observation for the prime show (excluding TF1
-      and week 1), rounded up to the nearest 100.
+    description: Average viewers per airing of the prime show (excluding TF1 and week 1), rounded up to the nearest 100.
+
+  daily_avg_rating_4plus:
+    sql: avg(audience_share)
+    filter: show_type != 'prime' and target = '4+'
+    fmt: pct1
+    label: Share (4+)
+    description: Average 4+ share of the daily show.
+
+  daily_avg_rating_frda_50plus:
+    sql: avg(audience_share)
+    filter: show_type != 'prime' and target = 'FRDA 50+'
+    fmt: pct1
+    label: Share (FRDA 50+)
+    description: Average FRDA 50+ share of the daily show.
+
+  daily_avg_rating_25_49:
+    sql: avg(audience_share)
+    filter: show_type != 'prime' and target = '25-49'
+    fmt: pct1
+    label: Share (25-49)
+    description: Average 25-49 share of the daily show.
+
+  daily_avg_rating_15_24:
+    sql: avg(audience_share)
+    filter: show_type != 'prime' and target = '15-24'
+    fmt: pct1
+    label: Share (15-24)
+    description: Average 15-24 share of the daily show.
+
+  daily_avg_rating_15_34:
+    sql: avg(audience_share)
+    filter: show_type != 'prime' and target = '15-34'
+    fmt: pct1
+    label: Share (15-34)
+    description: Average 15-34 share of the daily show.
+
+  daily_avg_share_by_target:
+    sql: avg(audience_share)
+    filter: show_type != 'prime'
+    fmt: pct1
+    label: Share (Daily)
+    description: Average share of the daily show. Filter on target in the chart's where.

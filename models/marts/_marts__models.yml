@@ -13,10 +13,6 @@ models:
       - name: rating_id
         description: "Surrogate key of show_id, air_date, show_type and show_part_number"
         data_tests: [unique, not_null]
-      - name: show_id
-        description: "Unique identifier for the TV show"
-      - name: show_name
-        description: "Display name of the TV show"
       - name: season_number
         description: "Season number of the show"
       - name: week_number
@@ -42,3 +38,123 @@ models:
         description: "Rating for the 15-24 demographic"
       - name: pct_rating_1534
         description: "Rating for the 15-34 demographic"
+
+  - name: rpt_ratings_by_target
+    description: >
+      One row per airing and target audience. Ratings from fct_ratings reshaped into a
+      target column and expressed as a fraction (0.031 = 3.1%). Viewer counts are not
+      included here, since they would repeat across targets; use fct_ratings for viewers.
+    columns:
+      - name: rating_id
+        description: Key of the source airing in fct_ratings. Repeats once per target.
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('fct_ratings')
+                field: rating_id
+      - name: season_number
+        tests: 
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('fct_ratings')
+                field: season_number
+      - name: week_number
+        tests: 
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('fct_ratings')
+                field: week_number
+      - name: air_date
+        tests: [not_null]
+      - name: channel_name
+        tests:
+          - accepted_values:
+              arguments:
+                values: ['tmc', 'tfx', 'tf1']
+      - name: show_type
+        tests:
+          - accepted_values:
+              arguments:
+                values: ['daily', 'prime', 'daily_rerun']
+      - name: is_primary_channel
+        description: True when the row belongs to the channel treated as the main broadcast that week (TMC, or TFX where TMC has no data).
+        tests: 
+          - not_null:
+              config:
+                where: "show_type = 'daily'"
+      - name: target
+        description: Target audience the rating refers to.
+        tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['4+', 'FRDA 50+', '25-49', '15-24', '15-34']
+      - name: num_viewers
+        description: >
+          Viewers of the airing. Repeats on every target row of the same airing, so
+          never sum it. Average it only after filtering target = '4+'.
+      - name: audience_share
+        description: Audience share as a fraction between 0 and 1.
+        tests:
+          - not_null
+          - dbt_utils.accepted_range:
+              arguments:
+                min_value: 0
+                max_value: 1
+    tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns: [rating_id, target]
+
+  - name: rpt_daily_viewers
+    description: >
+      One row per airing (4+ row of fct_ratings) with viewers rounded up to the
+      nearest 100 and a linear regression trend. The trend is fitted per season,
+      channel and show type, and used by the Daily Audience Trend chart.
+    columns:
+      - name: rating_id
+        description: Key of the source airing.
+        tests:
+          - unique
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('fct_ratings')
+                field: rating_id
+      - name: season_number
+        tests: 
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('fct_ratings')
+                field: season_number
+      - name: week_number
+        tests: 
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('fct_ratings')
+                field: week_number
+      - name: air_date
+        tests: [not_null]
+      - name: channel_name
+        tests:
+          - accepted_values:
+              arguments:
+                values: ['tmc', 'tfx', 'tf1']
+      - name: show_type
+        tests:
+          - accepted_values:
+              arguments:
+                values: ['daily', 'prime', 'daily_rerun']
+      - name: num_viewers
+        description: >
+          Viewers of the airing. Repeats on every target row of the same airing, so
+          never sum it. Average it only after filtering target = '4+'.
+      - name: viewers_trend
+        description: >
+          Fitted value of the regression line of viewers on date, per season, channel and
+          show type. Null when a group has only one date, since no line can be fitted.

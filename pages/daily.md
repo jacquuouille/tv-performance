@@ -51,9 +51,9 @@ Track daily viewership and share for daily shows for the selected season (**line
     open_mobile=false
 %}
 
-**Viewers**: Number of individual people or households watching a program.
+**Viewers**: The average number of individual people or households watching a program.
 
-**Share**: Percentage of television households that are viewing a particular program during a given time period.
+**Share**: The percentage of people or television households watching the program TV at that moment.
 
 {% /details %}
 
@@ -85,58 +85,23 @@ Track daily viewership and share for daily shows for the selected season (**line
     text_size="3xl"
 /%}
 
-```sql daily_average_viewers_with_regression_trend 
-    with daily as (
-        select
-            air_date
-            , week_number 
-            , concat(cast(format_date('%u', air_date) as int64), '. ', format_date('%A', air_date)) as day_of_week
-            , cast(ceil(num_viewers / 100) * 100 as int64) as viewers
-        from tv_analytics.fct_ratings
-        where
-            show_type != 'prime'
-            and season_number = cast({{season_filter}} as int64)
-            and upper(channel_name) = {{channel_filter}}
-    )
-    , regression as (
-        select
-            avg(viewers) as avg_viewers
-            , avg(unix_date(air_date)) as avg_date
-            , covar_pop(viewers, unix_date(air_date))
-                / var_pop(unix_date(air_date)) as slope
-        from daily
-    )
-
-    select
-        d.air_date 
-        , d.week_number 
-        , d.day_of_week 
-        , d.viewers
-        , r.avg_viewers + r.slope * (unix_date(d.air_date) - r.avg_date) as viewers_trend
-    from daily d
-    cross join regression r 
-    order by d.air_date
-```
-
 {% row card=false width=100 %}
     {% combo_chart
-        data="daily_average_viewers_with_regression_trend"
         x="air_date"
         date_grain="day"
+        where="season_number = CAST({{season_filter.selected}} AS INT64) and show_type != 'prime' and upper(channel_name) = {{channel_filter.selected}}"
         height=318
         chart_options={
-            color_palette=["#a4b8fc", "#21252eae"]
-        } 
+         color_palette=["#a4b8fc", "#21252eae"]
+        }
         title="Daily Audience Trend"
     %}
         {% area
-            y="viewers"
-            options={
-                gradient=true
-            }
+            metric="daily_viewers"
+            options={ gradient=true }
         /%}
         {% line
-            y="viewers_trend"
+            metric="daily_viewers_trend"
             options={
                 width=1
                 type="dotted"
@@ -209,23 +174,9 @@ Track daily viewership and share for daily shows for the selected season (**line
 {% /accordion %}
 
 ```sql targets_listing
-    select
-      distinct target
-    from 
-        tv_analytics.fct_ratings
-    unpivot (
-        rating for target in (
-            pct_rating_total as '4+',
-            pct_rating_frda50 as 'FRDA 50+',
-            pct_rating_2549 as '25-49',
-            pct_rating_1524 as '15-24',
-            pct_rating_1534 as '15-34'
-        )
-    )
-    where 
-        show_type != 'prime'
-        and season_number = cast({{season_filter}} as int64)
-        and target in ('4+', 'FRDA 50+', '25-49')
+   select distinct target
+   from tv_analytics.rpt_ratings_by_target
+   where target in ('4+', 'FRDA 50+', '25-49')
 ```
 
 {% dropdown 
@@ -239,102 +190,45 @@ Track daily viewership and share for daily shows for the selected season (**line
     info="Only 4+ is available for TFX in Season 14"
 /%}
 
-```sql wod_ratings
-    with
-    pivot_target as ( 
-        select
-            *
-        from 
-            tv_analytics.fct_ratings
-        unpivot (
-            rating for target in (
-                pct_rating_total as '4+',
-                pct_rating_frda50 as 'FRDA 50+',
-                pct_rating_2549 as '25-49',
-                pct_rating_1524 as '15-24',
-                pct_rating_1534 as '15-34'
-            )
-        )
-        where 
-            show_type != 'prime'
-            and season_number = cast({{season_filter}} as int64)
-            and upper(channel_name) = {{channel_filter}}
-    )
-
-    select
-        week_number
-        , concat(cast(format_date('%u', air_date) as int64), '. ', format_date('%A', air_date)) as day_of_week
-        , avg(rating) as avg_ratings
-    from 
-        pivot_target
-    where 
-        target = {{target_filter}}
-    group by 
-        1, 2
-```
-
 {% heatmap
-    data="wod_ratings"
+    metric="daily_avg_share_by_target"
     x="day_of_week"
     x_sort="asc"
     y="week_number"
     y_sort="asc"
-    value="avg_ratings"
-    value_fmt="num1"
+    where="season_number = CAST({{season_filter.selected}} AS INT64) and upper(channel_name) = {{channel_filter.selected}} and target = {{target_filter.selected}}"
     chart_options={
-        color_scale = ["#f7fafc", "#a4b8fc"]
+        color_scale = ["#ffffff", "#f1f4ff", "#d6dffe", "#a4b8fc"]
     }
     title="Weekly Audience Share by Day of Week"
     subtitle="Each row represents one week of the season"
     height=700
-/%} 
+/%}
 
 ```sql wow_ratings
-    with
-    pivot_target as ( 
+    with ratings as (
         select
-            *
-        from tv_analytics.fct_ratings
-        unpivot (
-            rating for target in (
-                pct_rating_total as '4+',
-                pct_rating_frda50 as 'FRDA 50+',
-                pct_rating_2549 as '25-49',
-                pct_rating_1524 as '15-24',
-                pct_rating_1534 as '15-34'
-            )
-        )
-        where 
+            week_number
+            , round(avg(audience_share), 3) as avg_ratings
+        from tv_analytics.fct_ratings_by_target
+        where
             show_type != 'prime'
             and season_number = cast({{season_filter}} as int64)
             and upper(channel_name) = {{channel_filter}}
+            and target = {{target_filter}}
+        group by 1
     )
-    , ratings as (
+    , lag_ratings as (
         select
-            week_number 
-            , round(
-                avg(rating), 1
-            ) / 100 as avg_ratings
-        from 
-            pivot_target
-        where 
-            target = {{target_filter}}
-        group by
-            1
-    )
-    , lag_wod_ratings as ( 
-        select 
             *
-            , lag(avg_ratings) over(order by week_number) as lag_avg_ratings
-        from 
-            ratings
+            , lag(avg_ratings) over (order by week_number) as lag_avg_ratings
+        from ratings
     )
 
-    select 
+    select
         *
-        , coalesce(100.0*(avg_ratings - lag_avg_ratings), 0) as wow_pts
-    from
-        lag_wod_ratings
+        , coalesce(100.0 * (avg_ratings - lag_avg_ratings), 0) as wow_pts
+    from lag_ratings
 ```
 
 {% row card=false width=100 %}

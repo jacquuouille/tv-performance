@@ -1,0 +1,21 @@
+version: 2
+
+models:
+  - name: int_primary_channel
+    description: >
+      Which channel counts as the main broadcast for each season, week and show type.
+      TMC is the main channel for Season 14; TFX is the only channel used for Season 13.
+    columns:
+      - name: primary_channel_name
+        description: Channel treated as the main broadcast ('tmc' or 'tfx').
+        tests:
+          - not_null:
+              config:
+                where: "show_type = 'daily'"
+          - accepted_values:
+              arguments:
+                values: ['tmc', 'tfx']
+    tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns: [season_number, week_number, show_type]

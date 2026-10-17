@@ -7,12 +7,6 @@ models:
       - name: rating_id
         description: "Surrogate key of show_id, air_date, show_type and show_part_number"
         data_tests: [unique, not_null]
-      - name: show_id
-        description: "Unique identifier for the TV show"
-        data_tests: [not_null]
-      - name: show_name
-        description: "Name of the TV show"
-        data_tests: [not_null]
       - name: season_number
         description: "Season number of the TV show"
         data_tests: [not_null]
@@ -84,8 +78,6 @@ models:
       - dbt_utils.unique_combination_of_columns:
           arguments:
             combination_of_columns:
-              - show_id
-              - show_name
               - season_number
               - week_number
               - air_date
