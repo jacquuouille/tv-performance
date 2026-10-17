@@ -3,8 +3,8 @@ title: Overview
 sidebar_position: 1
 ---
 
-# Audience Performance Overview
-Track viewership and ratings across the season, for daily and prime shows.
+# TV Ratings Overview
+Track viewership and share across the season, for daily and prime shows (**linear TV**, not streaming).
 
 {% accordion %}
   ...
@@ -26,6 +26,18 @@ Track viewership and ratings across the season, for daily and prime shows.
 /%}
 
 ## Audience KPIs
+
+{% details
+    title="Metric Definitions"
+    open=false
+    open_mobile=false
+%}
+
+**Viewers**: The average number of individual people or households watching a program.
+
+**Share**: The percentage of people or television households watching the program TV at that moment.
+
+{% /details %}
 
 {% big_value  
     metric="daily_avg_viewers_primary_channel"
@@ -60,7 +72,7 @@ Track viewership and ratings across the season, for daily and prime shows.
 {% tabs variant="well" full_width=true %}
     {% tab title="Daily" icon="trending-up" %}
     {% line_break /%}
-    {% combo_chart 
+     {% combo_chart 
         x="week_number"
         x_fmt="num0"
         x_axis_options={
@@ -71,28 +83,52 @@ Track viewership and ratings across the season, for daily and prime shows.
         where="season_number = CAST({{season_filter.selected}} AS INT64)"
         title="Weekly Audience Trend"
         subtitle="TMC only for season 14, TFX for season 13"
-        height=350
-        chart_options={ color_palette=["#a4b8fc", "#1117267d"] }
+        height=400
+        chart_options={ 
+            color_palette=["#a4b8fc", "#1117267d"] 
+        }
         echarts_series_options={
             symbol="circle"
             symbolSize=9
-            lineStyle={ width=3 }
+            lineStyle={ 
+                width=3 
+            }
         }
     %}
         {% bar
             metric="daily_avg_viewers_primary_channel"
-            data_labels={ position="above" fmt="num0k" show_overlap=false }
-            echarts_options={ barWidth="100%"}
-        /%}
-        {% line
-            metric="daily_avg_rating_4plus_primary_channel"
-            axis="y2"
-            data_labels={ position="above" fmt="pct1" show_overlap=false }
-            echarts_options={
-                lineStyle={color="#1117267d" }
-                itemStyle={color="#ffffff" borderColor="#1117267d" borderWidth=2 }
+            data_labels={ 
+                position="above" 
+                fmt="num0k" 
+                show_overlap=false 
+            }
+            echarts_options={ 
+                barWidth="100%"
             }
         /%}
+        {% line
+        metric="daily_avg_rating_4plus_primary_channel"
+        axis="y2"
+        data_labels={ 
+            position="above" 
+            fmt="pct1" 
+            show_overlap=false 
+        }
+        echarts_options={
+            symbol="circle"
+            symbolSize=10
+            lineStyle={
+                width=3
+                color="#1117267d"
+            }
+            itemStyle={
+                opacity=1
+                color="#ffffff"
+                borderColor="#1117267d"
+                borderWidth=2
+            }
+        }
+    /%}
     {% /combo_chart %}
 
 {% line_break /%}
@@ -108,12 +144,19 @@ Track viewership and ratings across the season, for daily and prime shows.
         where="season_number = CAST({{season_filter.selected}} AS INT64) and show_type != 'prime'"
         title="Weekly Audience Trend by Channel"
         series_order=["TMC", "TFX"]
-        height=350
-        data_labels={ position="middle" fmt="num0k" show_overlap=false }
-        chart_options={ color_palette=["#a4b8fc", "#111726ae"] }
-        tooltip_fields=[
-            { value="sum(avg(num_viewers)) over (partition by week_number)" label="Total" fmt="num0k" }
-        ]
+        height=400
+        data_labels={ 
+            position="middle" 
+            fmt="num0k" 
+            show_overlap=false 
+        }
+        chart_options={ 
+            color_palette=["#a4b8fc", "#111726ae"] 
+        }
+        tooltip_fields=[{ 
+            value="sum(avg(num_viewers)) over (partition by week_number)" 
+            label="Total" fmt="num0k" 
+        }]
     /%}
 {% /tab %}
 
@@ -129,27 +172,45 @@ Track viewership and ratings across the season, for daily and prime shows.
         y2_fmt="pct0"
         title="Weekly Audience Trend"
         subtitle="Average across episode (parts 1 & 2)"
-        height=350
-        chart_options={ color_palette=["#a4b8fc", "#1117267d"] }
+        height=400
+        chart_options={ 
+            color_palette=["#a4b8fc", "#1117267d"] 
+        }
         echarts_series_options={
             symbol="circle"
             symbolSize=9
-            lineStyle={ width=3 }
+            lineStyle={ 
+                width=3 
+            }
         }
     %}
         {% bar
             metric="prime_avg_viewers_primary_channel"
-            data_labels={ position="above" fmt="num0k" show_overlap=false }
+            data_labels={ 
+                position="above" 
+                fmt="num0k" 
+                show_overlap=false 
+            }
         /%}
         {% line
             metric="prime_avg_rating_4plus_primary_channel"
             axis="y2"
-            data_labels={ position="above" fmt="pct1" show_overlap=false }
+            data_labels={ 
+                position="above" 
+                fmt="pct1" 
+                show_overlap=false 
+            }
             echarts_options={
-                lineStyle={ color="#1117267d" }
+                symbol="circle"
+                symbolSize=10
+                lineStyle={
+                    width=3
+                    color="#1117267d"
+                }
                 itemStyle={
-                    color="#ffffff"
-                    borderColor="#1117267d"
+                    opacity=1
+                        color="#ffffff"
+                borderColor="#1117267d"
                     borderWidth=2
                 }
             }
@@ -169,9 +230,13 @@ Track viewership and ratings across the season, for daily and prime shows.
         where="season_number = CAST({{season_filter.selected}} AS INT64) and week_number > 1"
         title="Weekly Audience Trend by Show Part"
         subtitle="Parts 1 vs. 2"
-        height=350
-        data_labels={ position="above" fmt="num0k" }
-        chart_options={ color_palette=["#a4b8fc", "#111726be"] }
+        height=400
+        data_labels={ 
+            position="above" fmt="num0k" 
+        }
+        chart_options={ 
+            color_palette=["#a4b8fc", "#111726be"] 
+        }
     /%}
 {% /tab %}
 {% /tabs %}
