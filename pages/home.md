@@ -8,7 +8,7 @@ Track viewership and share across the season, for daily and prime shows (**linea
 
 {% accordion %}
   ...
-{% /accordion %}
+{% /accordion %} 
 
 ```sql season_options
     select distinct season_number 

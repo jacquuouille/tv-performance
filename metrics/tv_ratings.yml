@@ -17,28 +17,28 @@ metrics:
     filter: show_type != 'prime' and is_primary_channel and target = '4+'
     fmt: num0k
     label: Viewers (Daily)
-    description: Average viewers of the daily show on its main channel, rounded up to the nearest 100.
+    description: Average viewers of the daily show on its main channel (TMC for season 14, TFX for season 13), rounded up to the nearest 100.
 
   prime_avg_viewers_primary_channel:
     sql: ceil(avg(num_viewers) / 100) * 100
     filter: show_type = 'prime' and is_primary_channel and target = '4+'
     fmt: num0k
     label: Viewers (Prime)
-    description: Average viewers of the prime show on its main channel, rounded up to the nearest 100.
+    description: Average viewers of the prime show on its main channel (TMC for season 14, TFX for season 13), rounded up to the nearest 100.
 
   daily_avg_rating_primary_channel:
     sql: avg(audience_share)
     filter: show_type != 'prime' and is_primary_channel and target = '4+'
     fmt: pct1
     label: Share (Daily | 4+)
-    description: Average 4+ share of the daily show on its main channel.
+    description: Average 4+ share of the daily show on its main channel (TMC for season 14, TFX for season 13).
 
   prime_avg_rating_primary_channel:
     sql: avg(audience_share)
     filter: show_type = 'prime' and is_primary_channel and target = '4+'
     fmt: pct1
     label: Share (Prime | 4+)
-    description: Average 4+ share of the prime show on its main channel.
+    description: Average 4+ share of the prime show on its main channel (TMC for season 14, TFX for season 13).
 
   daily_avg_viewers:
     sql: ceil(avg(num_viewers) / 100) * 100
