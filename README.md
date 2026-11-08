@@ -1,167 +1,320 @@
-# Data Analytics Engineering Project: dbt, BigQuery, Evidence, Python
+# 📺 TV Ratings Analytics Engineering Pipeline: dbt, BigQuery, Python & Evidence Core
 
-An end-to-end, code-first analytics pipeline for exploring the audience performance of a television programm, covering automated data ingestion, transformation, and BI reporting. 
+**An end-to-end analytics engineering pipeline**: 
+- **Automated data ingestion**
+- **Layered dbt modelling**
+- **Governed metrics layer** 
+- **Code-based dashboard**
 
-### 📌 1. Project Overview
+Daily TV ratings are loaded into **BigQuery** by a scheduled **Cloud Function**, modelled with dbt, defined once in a **metrics semantic layer**, and served through an **Evidence Core** dashboard, with the whole workflow orchestrated and tested through **GitHub Actions**.
 
-The repository combines a **BigQuery-backed dbt** transformation pipeline with an **Evidence** dashboard for interactive reporting:
 
-- Extract and load data to **Cloud Storage** via a **Cloud Function**, saving both a latest file and a date-stamped archive.
-- Load the dated CSV from the Cloud Storage into **BigQuery**
-- Transform data into analytics-ready table using **dbt**, and ingested into **BigQuery**.
-- Visualize data in **Evidence** through interactive dashboard
+[![dbt CI](https://img.shields.io/badge/CI-GitHub%20Actions-2088FF?logo=githubactions&logoColor=white)](#-ci--cd)
+[![dbt](https://img.shields.io/badge/dbt-BigQuery-FF694B?logo=dbt&logoColor=white)](#-stage-2-dbt-project)
+[![Evidence](https://img.shields.io/badge/Dashboard-Evidence%20Core-fefae0)](#-stage-3-dashboard--semantic-layer)
 
-### 📂 2. Repository Structure
+---
 
-```
-├── .github/
-│   └── workflows/                     # CI/CD workflows for dbt builds, data quality tests, and Evidence validation.
-│       ├── dbt_ci.yml
-│       └── evidence_ci.yml
-├── cloud_function/                    # Google Cloud Function for ingesting TV ratings data into BigQuery
-│   └── main.py                        
-├── metrics/.                          # Centralized definitions of reusable metrics for Evidence reports and visualizations.
-│   ├── tv_daily_viewers.yml
-│   └── tv_ratings.yml            
-├── models/                            # dbt transformation layer, organized into staging, intermediate, and reporting models.
-│   ├── staging/                       # Standardizes raw source data and declares source metadata and quality checks.
-│   │   ├── _tv_analytics__sources.yml
-│   │   └── stg_tv_analytics__ratings.sql
-│   ├── intermediate/                  # Contains reusable transformation logic that supports downstream fact models.
-│   │   ├── int_primary_channel.sql
-│   │   └── int__models.yml
-│   └── marts/                         # Publishes analytics-ready models for reporting and dashboard consumption.
-│       ├── facts/                     # Stores detailed fact models at the individual airing level.
-│       │   └── fct_ratings.sql
-│       ├── reporting/                 # Provides aggregated and reshaped datasets optimized for dashboard analysis.
-│       │   ├── rpt_daily_viewers.sql
-│       │   └── rpt_ratings_by_target.sql
-│       └── _marts__models.yml
-├── pages/                             # Evidence dashboard pages, including their content, analyses, and visualizations.
-│   ├── home.md
-│   ├── daily.md
-│   ├── analysis.md
-│   ├── documentation.md
-│   └── theme.yaml
-├── tests/                             # Custom SQL assertions for validating consistency across analytical models.
-│   ├── assert_every_airing_reaches_the_dashboard_tables.sql
-│   ├── assert_every_airing_has_4plus_row.sql
-│   └── assert_rpt_4plus_share_matches_fct.sql
-├── connection.yaml                    # Configures Evidence's connection to the BigQuery analytics dataset.
-├── dbt_project.yml                    # Defines dbt project settings, model configurations, and materialization defaults.
-├── packages.yml                       # Declares external dbt packages required by the transformation project.
-├── evidence.config.yaml               # Configures the Evidence project and its build and development behavior.
-└── Dockerfile.vercel                  # Defines the container image used to build or serve the Evidence application on Vercel.
-```
+## 🎯 Why this project
 
-### 🧱 3. Data model
+I wanted a production-grade analytics stack that one person can own and operate: no manual uploads, no unversioned SQL, no dashboard logic hidden in a BI tool. 
 
-## Data model
+**Every layer is code, tested, scheduled and monitored.**
 
-| Model | Layer | Materialization | Grain (one row per…) | Key | Built from | Purpose |
-|---|---|---|---|---|---|---|
-| `ratings` | Source | table (raw) | show, air date, show type and part | n/a | Cloud Function load | Raw daily ratings loaded from the Google Sheet |
-| `stg_tv_analytics__ratings` | Staging | view | show, air date, show type and part | `show_id`, `air_date`, `show_type`, `show_part_number` | `ratings` | Renames and cleans columns, lowercases channel and show type |
-| `int_primary_channel` | Intermediate | view | season, week and show type | `season_number`, `week_number`, `show_type` | `stg_tv_analytics__ratings` | Defines which channel is the main broadcast (TMC in Season 14, otherwise TFX) |
-| `fct_ratings` | Mart | incremental table | airing | `rating_id` | `stg_tv_analytics__ratings` | Fact table of viewers and ratings, with a rolling 7-day reprocessing window |
-| `rpt_ratings_by_target` | Reporting | table | airing and target audience | `rating_id`, `target` | `fct_ratings`, `int_primary_channel` | Audience share by target, with the main-channel flag, for filters, heatmap and week-over-week charts |
-| `rpt_daily_viewers` | Reporting | table | airing | `rating_id` | `fct_ratings` | Daily viewers with a regression trend line, for the Daily Audience Trend chart |
+What it demonstrates:
 
-### ☑️ 4. Data Quality
+- **Automated ingestion** into a cloud warehouse (Google Cloud Platform)
+- **Layered dbt modelling** with tests, incremental strategies and documented lineage
+- **A governed metrics layer** so KPIs are defined once and reused across dashboard pages
+- **Dashboards-as-code** with Evidence Core, deployed automatically after each dbt run
+- **CI/CD and alerting** end to end (dbt build → Evidence validation → deploy → Slack)
 
-- 3.1. **Generic tests**: to validate business rules
+---
 
-    - ```unique```
-    - ```not_null```
-    - ```relationships```
-    - ```accepted_values```
-    - ```dbt_utils.accepted_range```
+## 🏗 Architecture
 
-- 3.2. **Grain integrity tests**: to detect duplicates
+**The use case**: measuring TV performance **daily**. 
+- The ratings are out online every day at 9am, and **the pipeline runs every day so the dashboard always shows the latest data** 
 
-```
-  tests:
-    - dbt_utils.unique_combination_of_columns:
-        arguments:
-          combination_of_columns: [season_number, week_number, show_type, air_date, channel_name, show_part_number]
+
+```mermaid
+flowchart LR
+    subgraph Source
+        GS[Google Sheet<br/>daily TV ratings]
+    end
+
+    subgraph Ingestion["Ingestion (GCP, europe-west1)"]
+        CS[Cloud Scheduler] -->|HTTP trigger| CF[Cloud Function<br/>sync-tv-ratings]
+        GS --> CF
+        CF -->|Parquet| GCS[(GCS bucket<br/>latest/ + dated archive/)]
+        CF -->|load job| RAW[(BigQuery<br/>tv_analytics.ratings<br/>RAW)]
+    end
+
+    subgraph dbt["dbt project (BigQuery)"]
+        RAW --> STG[stg_*<br/>staging views]
+        STG --> INT[int_*<br/>intermediate logic]
+        INT --> MART[fct_* / dim_*<br/>marts]
+    end
+
+    subgraph BI["Evidence Core"]
+        MART --> SEM[Metrics semantic layer<br/>metrics/*.yml]
+        SEM --> DASH[Dashboard pages<br/>Overview · Daily · ...]
+    end
+
+    GH[GitHub Actions] -.->|dbt build + tests| dbt
+    GH -.->|validate + deploy| BI
+    GH -.->|alerts| SL[Slack]
 ```
 
-- 3.3. **Singular tests**: to detect business logic errors. The root tests/ directory includes checks intended to ensure that:
-  - Each qualifying airing appears in the reporting tables.
-  - Every airing has the expected 4+ reporting row when applicable.
-  - The 4+ share in the reporting table matches the corresponding fact-model value.
+**Flow in one sentence:** Sheet → Cloud Function → Parquet in GCS + raw table in BigQuery → dbt (stg → int → marts) → semantic metrics → Evidence dashboard, with GitHub Actions running and monitoring everything.
 
+> **ℹ️ Context:** I did not have access to an official TV audience data feed, only the ratings that are made public each day. With a proper feed, there would be no manual step at all, unlike what I did: pasting those figures into a Google Sheet. Rather than let that limit the project, I turned it into an opportunity to **automate the whole ingestion process**, which is why a lightweight sheet sits at the start of the pipeline. 
+---
 
+## 🧰 Tech stack
 
-### ⚙️ 4. Continous Integration
-
-To ensure data quality and prevent broken transformations from being merged, the project includes a **GitHub Actions CI pipeline** that automatically validates dbt changes on every pull request and push to the main branch.
-
-- **dbt Build**: `(.github/workflows/dbt_ci.yml)`: 
-  - Runs on every push and pull request to `main`, daily at 09:00 UTC, and on demand
-  - Pull requests build into a separate `dbt_ci` dataset; scheduled and main runs build into production
-  - Steps: `dbt deps` → `dbt debug` → `dbt build` (models and tests)
-  - Sends a **Slack message** on success or failure, and always removes the credentials file
-
-- **Evidence CI**: `(.github/workflows/dbt_ci.yml)`
-  - Runs `evidence validate` after the daily dbt build to catch broken pages or metric definitions, with Slack notifications
-
-
-If any model or test fails, the GitHub Action fails and the pull request is flagged before being merged.
-
-<table>
-  <tr>
-    <td width="50%">
-      <img src="screenshots/ci_1.png" width="100%" />
-    </td>
-    <td width="50%">
-      <img src="screenshots/ci_2.png" width="100%" />
-    </td>
-  </tr>
-</table>
-
-### 📈 5. Building the BI tool with Evidence Core
-> Evidence Core is an open source framework for building data products with SQL - things like reports, decision-support tools, and embedded dashboards. It's a code-driven alternative to drag-and-drop BI tools.
-
-I chose Evidence because it **combines the flexibility of a code-first analytics platform with the usability of a modern and intuitive user interface**:
-- On the backend, Evidence integrates with my dbt project and BigQuery environment. **Updates can be implemented and deployed quickly while remaining aligned with the underlying data models**.
-- On the frontend, Evidence **offers a clean and engaging user experience that goes beyond traditional drag-and-drop dashboards**. This approach makes insights more accessible, encourages exploration, and helps foster a stronger data-driven culture among users.
-
-**Business logic is defined once as reusable metrics in YAML** (metrics/), then referenced by charts, KPI cards and tables across the pages.
-
-### 📊 6. Dashboarding
-
-| Page | What it shows |
+| Layer | Tooling |
 |---|---|
-| **Overview** | Season filter; KPI cards for viewers and 4+ share (daily and prime); weekly audience trend (viewers as bars, share as a line); weekly viewers by channel and by show part |
-| **Daily** | Season, channel and target filters; KPI cards; daily audience trend with a regression line; weekly share by target; heatmap of share by day of week; week-over-week share trend and table |
-| **Documentation** | Describes each page, its filters and its metrics |
+| Source | Google Sheets |
+| Ingestion | Google Cloud Functions (Python), Cloud Scheduler |
+| Storage | Google Cloud Storage (Parquet), BigQuery (raw) |
+| Transformation | dbt Core + `dbt_utils` on BigQuery |
+| Semantic layer | Evidence Core metrics definitions (YAML) |
+| Dashboard | Evidence Core, deployed on Vercel |
+| CI/CD | GitHub Actions |
+| Alerting | Slack notifications |
+| Auth | GCP service account (secrets stored in GitHub) |
 
-ℹ️ The dashboard is deployed on Vercel from a container image (`Dockerfile.vercel`).
+---
 
-![Dashboard](screenshots/dashboard_overview.png)
+## 📁 Repository structure
 
-In the meantime, while the application is being deployed, feel free to explore the dashboard through the video below.
-- [Short-Term Rental Analytics Dashboard with Evidence](https://www.youtube.com/watch?v=VMr9iqVzLl4)
+> Adjust to match the repo as it stands today.
 
-### ↗️ 7. Future Improvements
+```text
+tv-performance/
+├── cloud_function/          # Ingestion: Sheet → Parquet → GCS → BigQuery
+│   ├── main.py
+│   └── requirements.txt
+├── models/
+│   ├── staging/             # stg_*: clean, rename, cast (views)
+│   ├── intermediate/        # int_*: business logic, reusable joins
+│   └── marts/               # fct_* / dim_*: analytics-ready tables
+├── macros/
+├── tests/
+├── pages/                   # Evidence dashboard pages (.md)
+├── metrics/                 # Semantic layer (e.g. tv_ratings.yml)
+├── connection.yaml          # Evidence → BigQuery connection
+├── dbt_project.yml
+├── packages.yml
+├── Dockerfile.vercel        # Evidence Core container for Vercel
+└── .github/workflows/       # dbt CI, Evidence validate, deploy
+```
 
-- Schedule dbt models for automated runs
-- Automate data ingestion from Inside Airbnb (e.g., with Airflow)
-- Integrate Evidence into the organization’s project to incorporate testing within the GitHub CI workflow.
-- Embed the application for direct access and demonstration purposes.
+---
 
-### 🛠️ 8. Technology Stack
-- dbt, SQL, GitHub, Evidence, VS Code
+## 🔌 Stage 1: Ingestion (Google Sheets → GCS → BigQuery)
 
-### 📚 9. Data Source
-- [InsideAirbnb.com](https://insideairbnb.com) 
+A scheduled ingestion layer replaces what used to be a manual CSV upload script.
 
-### 👨‍💻 10. Author
-- **Jacques Hervochon** 
-🟦 [LinkedIn](https://www.linkedin.com/in/jacques-hervochon-27448898) |
-🔗 [Portfolio](https://jacqueshervochon.carrd.co/#) |
-📆 [Book a call](https://calendly.com/jacqueshervochon/30min)
+1. **Cloud Scheduler** triggers the `sync-tv-ratings` Cloud Function on a daily schedule (9 AM).
+2. The **Cloud Function** reads the Google Sheet directly through the Sheets API.
+3. Data is written as **Parquet** to **GCS**, in two places:
+   - `latest/`: the current snapshot, always overwritten
+   - a **dated archive folder**: an immutable history of every load
+4. The Parquet file is **loaded into BigQuery** (`tv_analytics.ratings`), which acts as the **raw source** for dbt.
 
-### 📄 11. License 
-This project is licensed under the MIT License.
+**Why Parquet + GCS?** It keeps a replayable archive of every load, and BigQuery ingests it natively with schema preserved.
+
+**Why not Airflow / Cloud Composer?** A single-owner, single-source, daily pipeline doesn't justify an orchestrator. Scheduler + Cloud Function is cheaper, simpler and easier to debug. See [when Airflow would make sense](#-recommendation-when-airflow-makes-sense) at the end of this README.
+
+---
+
+## 🔧 Stage 2: dbt project
+
+The dbt project turns the raw table into trusted, analytics-ready marts through clearly separated layers.
+
+```text
+ raw (BigQuery source)  →  staging  →  intermediate  →  marts
+ tv_analytics.ratings      stg_*        int_*           fct_* / dim_*
+```
+
+### Layers
+
+| Layer | Prefix | Materialization | Responsibility |
+|---|---|---|---|
+| **Source** | n/a | BigQuery table | Raw load from the Cloud Function, declared in `sources.yml` |
+| **Staging** | `stg_` | view | 1:1 with source; rename, cast types, light cleaning; no business logic |
+| **Intermediate** | `int_` | view / ephemeral | Reusable business logic, e.g. `int_primary_channel` selects the main broadcast channel per season / week / show type, with a rebroadcast fallback |
+| **Marts** | `fct_` / `dim_` | table / incremental | Consumption-ready models that feed the dashboard, e.g. `fct_ratings` and `fct_ratings_by_target` (ratings unpivoted by target audience with an `is_primary_channel` flag) |
+
+### Key engineering patterns
+
+- **Incremental `merge`** on the main fact model with a **7-day reprocessing window**, so late corrections in the sheet are picked up without a full refresh
+- **Data tests** declared in YAML: `unique`, `not_null`, `accepted_values`, relationships and `dbt_utils` tests
+- **Source freshness and documentation** via `sources.yml` and model descriptions
+- **Consistent naming** and one-directional lineage (`source → stg → int → mart`)
+
+### Useful commands
+
+```bash
+dbt deps                      # install dbt_utils
+dbt build                     # run models + tests
+dbt build --select +fct_ratings
+dbt docs generate && dbt docs serve
+```
+
+---
+
+## 📊 Stage 3: Dashboard & semantic layer
+
+The dashboard is built with **Evidence Core**, code-based, version-controlled and deployed automatically.
+
+### Metrics semantic layer
+
+KPIs are defined **once** in YAML under `metrics/` (e.g. `metrics/tv_ratings.yml`) on top of the dbt marts, and reused across every page. This keeps definitions (what counts as an average rating, audience share, etc.) consistent and removes copy-pasted SQL from the dashboard.
+
+```yaml
+# metrics/tv_ratings.yml (illustrative)
+metrics:
+  - name: avg_rating
+    description: Average audience rating
+    expression: avg(rating)
+  - name: avg_share
+    description: Average audience share
+    expression: avg(share)
+```
+
+> Replace the snippet above with the actual metric definitions from the repo.
+
+### Pages
+
+- **Overview**: headline KPIs, trend over time, dual-axis bar/line charts
+- **Daily**: day-level performance drill-down
+
+Evidence queries BigQuery at build time, so the published site is fast, static and cheap to host.
+
+### Deployment
+
+Evidence Core runs from a container image (`Dockerfile.vercel`) deployed to **Vercel**. Connection credentials are passed through `EVIDENCE_SOURCE__*` environment variables derived from the GCP service account secret.
+
+---
+
+## 🔁 CI / CD
+
+Everything runs on **GitHub Actions**:
+
+| Workflow | Trigger | What it does |
+|---|---|---|
+| `dbt_stg_ci` | Daily schedule / push | Runs `dbt build` (models + tests) against BigQuery, posts result to Slack |
+| Evidence CI | After dbt build succeeds | Runs `evidence validate` to catch broken queries / pages, notifies Slack |
+| `evidence_deploy.yml` | `workflow_run` after dbt completes | Rebuilds and deploys the dashboard so it always reflects the latest marts |
+
+```text
+Daily schedule → dbt build + tests → evidence validate → deploy → Slack alerts
+```
+
+---
+
+## 🚀 Getting started
+
+### Prerequisites
+
+- Python 3.10+, `dbt-bigquery`, Node.js 18+
+- A GCP project with BigQuery, Cloud Functions, Cloud Scheduler and GCS enabled
+- A service account with BigQuery + GCS permissions
+
+### 1. Clone and install
+
+```bash
+git clone https://github.com/jacquuouille/tv-performance.git
+cd tv-performance
+pip install dbt-bigquery
+dbt deps
+npm install
+```
+
+### 2. Configure credentials
+
+```bash
+export GOOGLE_APPLICATION_CREDENTIALS=/path/to/service-account.json
+```
+
+Add your dbt profile (`~/.dbt/profiles.yml`) pointing to your GCP project and dataset.
+
+### 3. Deploy the ingestion function
+
+```bash
+gcloud functions deploy sync-tv-ratings \
+  --region europe-west1 \
+  --runtime python311 \
+  --trigger-http
+```
+
+Then create a Cloud Scheduler job that calls it daily.
+
+### 4. Build the models
+
+```bash
+dbt build
+```
+
+### 5. Run the dashboard locally
+
+```bash
+npm run sources
+npm run dev
+```
+
+### GitHub secrets required
+
+| Secret | Purpose |
+|---|---|
+| GCP service account JSON | dbt + Evidence authentication |
+| `EVIDENCE_SOURCE__*` variables | Evidence BigQuery connection |
+| Slack webhook | CI notifications |
+
+---
+
+## 🧠 Design decisions
+
+- **Right-sized infrastructure**: Cloud Function + Scheduler instead of Airflow/Composer.
+- **Parquet archive in GCS**: replayable history and a typed, columnar landing format.
+- **Incremental merge with a lookback window**: absorbs late sheet edits cheaply.
+- **Semantic layer in code**: metrics defined once, reviewed in pull requests.
+- **Dashboards-as-code**: Evidence Core keeps BI logic in Git, tested by CI.
+
+---
+
+## 🗺 Roadmap
+
+- [ ] v2 dashboard pages built on `int_primary_channel` and `fct_ratings_by_target`
+- [ ] Source freshness checks wired into Slack alerts
+- [ ] Expand the metrics layer with additional audience-target metrics
+- [ ] dbt docs published alongside the dashboard
+
+---
+
+## 🧭 Recommendation: when Airflow makes sense
+
+Apache Airflow is open source and free to use, but running it is not free: you either host and maintain the scheduler, web server and metadata database yourself, or pay for a managed service such as Cloud Composer.
+
+For this project, I deliberately did not use it. The pipeline has one source, one daily schedule and a short chain of steps, which Cloud Scheduler and GitHub Actions already cover at very low cost. Airflow also would not remove the one manual step (pasting the ratings into the sheet), since it orchestrates tasks but cannot produce the data.
+
+> [!TIP]
+> Learning Airflow costs nothing: it can run locally in Docker. That is a good way to experiment with DAGs without touching the production pipeline.
+
+**Consider moving to Airflow when:**
+
+- several sources are added, with dependencies between them
+- you need per-step retries, backfills over date ranges or SLA alerts
+- more than one person maintains pipelines and needs a shared view of runs
+- the dbt run grows into a larger graph you want to monitor and control step by step
+
+**Cheap improvements to make first:** add a dbt source freshness check, or a small check that the day's ratings row exists before the models run. This catches a late or forgotten paste without adding any new infrastructure.
+
+
+## 👤 Author
+
+**Jacques Hervochon** · Senior Data Analyst | Analytics Engineer
+Built with dbt, BigQuery, Evidence and Google Cloud.
