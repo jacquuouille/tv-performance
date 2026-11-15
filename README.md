@@ -68,8 +68,8 @@ flowchart LR
 
 **Flow in one sentence:** Sheet → Cloud Function → Parquet in GCS + raw table in BigQuery → dbt (stg → int → marts) → semantic metrics → Evidence dashboard, with GitHub Actions running and monitoring everything.
 
-> **ℹ️ Context:** I did not have access to an official TV audience data feed, only the ratings that are made public each day. With a proper feed, there would be no manual step at all, unlike what I did: pasting those figures into a Google Sheet. Rather than let that limit the project, I turned it into an opportunity to **automate the whole ingestion process**, which is why a lightweight sheet sits at the start of the pipeline. 
----
+> [!IMPORTANT]
+> I did not have access to an official TV audience data feed, only the ratings that are made public each day. With a proper feed, there would be no manual step at all, unlike what I did: pasting those figures into a Google Sheet. Rather than let that limit the project, I turned it into an opportunity to **automate the whole ingestion process**, which is why a lightweight sheet sits at the start of the pipeline. 
 
 ## 🧰 Tech stack
 
@@ -187,7 +187,16 @@ metrics:
 
 Evidence queries BigQuery at build time, so the published site is fast, static and cheap to host.
 
-![Dashboard](assets/dashboard.png)
+<table>
+  <tr>
+    <td width="50%">
+      <img src="assets/dashboard_overview.png" width="100%" />
+    </td>
+    <td width="50%">
+      <img src="assets/dashboard_daily.png" width="100%" />
+    </td>
+  </tr>
+</table>
 
 ### Deployment
 
@@ -196,7 +205,7 @@ Evidence Core runs from a container image (`Dockerfile.vercel`) deployed to **Ve
 ### Evidence Agent
 
 > [!NOTE]
-> Studio only — part of Evidence Studio, our hosted platform
+> Evidence Studio only, not part of Evidence Core
 
 This analysis was built with Evidence's Analytics Agent, which answers questions and builds insights from the knowledge in an Evidence project: its reports, dashboards and definitions.
 

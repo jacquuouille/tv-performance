@@ -1,5 +1,7 @@
 -- The 4+ share in the mart must equal pct_rating_total in fct_ratings, per season and show type.
-with m as (
+
+with 
+reporting as (
     select 
         season_number
         , show_type
@@ -8,7 +10,7 @@ with m as (
     where target = '4+'
     group by 1, 2
 )
-, s as (
+, source as (
     select 
         season_number
         , show_type
@@ -17,14 +19,17 @@ with m as (
     where pct_rating_total is not null
     group by 1, 2
 )
+
 select 
-    season_number
-    , show_type
-    , m.share as mart_share
+    r.season_number
+    , r.show_type
+    , r.share as mart_share
     , s.share as source_share
-from m full 
-outer join s using (season_number, show_type)
+from reporting r
+full outer join source s 
+    on r.season_number = s.season_number 
+    and r.show_type = s.show_type
 where 
-    m.share is null 
+    r.share is null 
     or s.share is null 
-    or abs(m.share - s.share) > 0.00001
+    or abs(r.share - s.share) > 0.00001
