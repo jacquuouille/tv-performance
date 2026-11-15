@@ -13,6 +13,12 @@ Daily TV ratings are loaded into **BigQuery** by a scheduled **Cloud Function**,
 [![dbt](https://img.shields.io/badge/dbt-BigQuery-FF694B?logo=dbt&logoColor=white)](#-stage-2-dbt-project)
 [![Evidence](https://img.shields.io/badge/Dashboard-Evidence%20Core-fefae0)](#-stage-3-dashboard--semantic-layer)
 
+👉 Access the dashboard: [Link](https://tv-performance.vercel.app)  
+
+> [!NOTE]
+> ID: tvadmin
+> PWD: NLfCphXFPpRoVJXPRmQsQVGiapjB20I0
+
 ---
 
 ## 🎯 Why this project
@@ -126,7 +132,7 @@ A scheduled ingestion layer replaces what used to be a manual CSV upload script.
 
 **Why Parquet + GCS?** It keeps a replayable archive of every load, and BigQuery ingests it natively with schema preserved.
 
-**Why not Airflow / Cloud Composer?** A single-owner, single-source, daily pipeline doesn't justify an orchestrator. Scheduler + Cloud Function is cheaper, simpler and easier to debug. See [when Airflow would make sense](#-recommendation-when-airflow-makes-sense) at the end of this README.
+**Why not Airflow / Cloud Composer?** A single-owner, single-source, daily pipeline doesn't justify an orchestrator. Scheduler + Cloud Function is cheaper, simpler and easier to debug.
 
 ---
 
@@ -198,9 +204,27 @@ Evidence queries BigQuery at build time, so the published site is fast, static a
   </tr>
 </table>
 
+### Access and security
+When the hosted dashboard is opened for the first time, it asks for a login before showing anything. The dashboard sits behind Vercel's Deployment Protection, using Vercel Authentication: **only people with an authorised Vercel account can open it**.
+
+<table>
+  <tr>
+    <td width="55%">
+      <img src="assets/access_security.jpeg" alt="Access" width="400">
+    </td>
+    <td valign="top">
+      <b>🔐 Demo access</b><br><br>
+      <b>ID:</b> <code>tvadmin</code><br>
+      <b>Password:</b> <code>NLfCphXFPpRoVJXPRmQsQVGiapjB20I0</code><br><br>
+    </td>
+  </tr>
+</table>
+
 ### Deployment
 
 Evidence Core runs from a container image (`Dockerfile.vercel`) deployed to **Vercel**. Connection credentials are passed through `EVIDENCE_SOURCE__*` environment variables derived from the GCP service account secret.
+
+[LinkedIn](https://www.linkedin.com/in/jacques-hervochon-27448898)
 
 ### Evidence Agent
 
@@ -265,23 +289,20 @@ The pipeline reports to Slack, so a problem is visible the moment it happens ins
 
 ---
 
-## 🧭 Recommendation: when Airflow makes sense
+## 🧭 Next steps 
+ 
+- [ ] **Implement the pipeline in Airflow** to learn it and to prepare for a larger setup. Today Cloud Scheduler and GitHub Actions cover a single source and one daily schedule at very low cost, so Airflow is not needed yet.  
+- [ ] **Use an official feed or API** if access ever becomes available, for example through Airbyte, an open-source tool with ready-made connectors that load data from APIs and files into BigQuery on a schedule, which would replace the sheet and Cloud Function step while the rest of the stack stays unchanged.  
+- [ ] **A "today's row exists" check** before the models run, to stop a stale dashboard from looking up to date.
+- [ ] **Clean up old Vercel container images** after each deploy, so the free-plan image limit is never reached again.
 
-Apache Airflow is open source and free to use, but running it is not free: you either host and maintain the scheduler, web server and metadata database yourself, or pay for a managed service such as Cloud Composer.
+### 4. Dashboard
 
-For this project, I deliberately did not use it. The pipeline has one source, one daily schedule and a short chain of steps, which Cloud Scheduler and GitHub Actions already cover at very low cost. Airflow also would not remove the one manual step (pasting the ratings into the sheet), since it orchestrates tasks but cannot produce the data.
-
-> [!TIP]
-> Learning Airflow costs nothing: it can run locally in Docker. That is a good way to experiment with DAGs without touching the production pipeline.
-
-**Consider moving to Airflow when:**
-
-- several sources are added, with dependencies between them
-- you need per-step retries, backfills over date ranges or SLA alerts
-- more than one person maintains pipelines and needs a shared view of runs
-- the dbt run grows into a larger graph you want to monitor and control step by step
-
-**Cheap improvements to make first:** add a dbt source freshness check, or a small check that the day's ratings row exists before the models run. This catches a late or forgotten paste without adding any new infrastructure.
+- [ ] **Embed the dashboard** in another site or portal. The access login would then appear inside the embed, so the access model and the page's framing settings need to be decided first.
+- [ ] **v2 pages** built on `int_primary_channel` and `fct_ratings_by_target`.
+- [ ] **Expand the metrics layer** with additional audience-target metrics.
+- [ ] **Publish the dbt docs** alongside the dashboard.
+- [ ] **Agent analytics:** moving to Evidence Studio would allow the Evidence Agent, which is not available in Evidence Core.
 
 
 ## 👨‍💻 Author
