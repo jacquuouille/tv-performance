@@ -187,6 +187,8 @@ metrics:
 
 Evidence queries BigQuery at build time, so the published site is fast, static and cheap to host.
 
+![Dashboard](assets/dashboard.png)
+
 ### Deployment
 
 Evidence Core runs from a container image (`Dockerfile.vercel`) deployed to **Vercel**. Connection credentials are passed through `EVIDENCE_SOURCE__*` environment variables derived from the GCP service account secret.
@@ -216,9 +218,41 @@ Everything runs on **GitHub Actions**:
 | `evidence_ci` | After dbt build succeeds | Runs `evidence validate` to catch broken queries / pages, notifies Slack |
 | `evidence_deploy.yml` | `workflow_run` after dbt completes | Rebuilds and deploys the dashboard so it always reflects the latest marts |
 
+<table>
+  <tr>
+    <td width="50%">
+      <img src="assets/dbt_build_ci.png" width="100%" />
+    </td>
+    <td width="50%">
+      <img src="assets/all_checks_ci.png" width="100%" />
+    </td>
+  </tr>
+</table>
+
 ```text
 Daily schedule → dbt build + tests → evidence validate → deploy → Slack alerts
 ```
+
+---
+
+### 🔔 Slack alerts
+
+The pipeline reports to Slack, so a problem is visible the moment it happens instead of when someone opens the dashboard.
+
+- **dbt build:** the result of the daily run (models and tests) is posted to a Slack channel, success or failure.
+- **Evidence validation and deploy:** a notification is sent when the dashboard checks or deployment fail, so a broken page never goes unnoticed.
+- **How it is wired:** GitHub Actions posts to a Slack incoming webhook, stored as a GitHub secret (see [GitHub secrets required](#github-secrets-required)).
+
+<table>
+  <tr>
+    <td width="50%">
+      <img src="assets/dbt_alerts.png" width="100%" />
+    </td>
+    <td width="50%">
+      <img src="assets/evidence_alerts.png" width="100%" />
+    </td>
+  </tr>
+</table>
 
 ---
 
