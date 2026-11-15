@@ -143,53 +143,46 @@ The dbt project turns the raw table into trusted, analytics-ready marts through 
 
 | Layer | Prefix | Materialization | Responsibility |
 |---|---|---|---|
-| **Source** | n/a | BigQuery table | Raw load from the Cloud Function, declared in `sources.yml` |
+| **Source** | - | BigQuery table | Raw load from the Cloud Function, declared in `sources.yml` |
 | **Staging** | `stg_` | view | 1:1 with source; rename, cast types, light cleaning; no business logic |
 | **Intermediate** | `int_` | view / ephemeral | Reusable business logic, e.g. `int_primary_channel` selects the main broadcast channel per season / week / show type, with a rebroadcast fallback |
 | **Marts** | `fct_` / `dim_` | table / incremental | Consumption-ready models that feed the dashboard, e.g. `fct_ratings` and `fct_ratings_by_target` (ratings unpivoted by target audience with an `is_primary_channel` flag) |
 
 ### Key engineering patterns
 
-- **Incremental `merge`** on the main fact model with a **7-day reprocessing window**, so late corrections in the sheet are picked up without a full refresh
-- **Data tests** declared in YAML: `unique`, `not_null`, `accepted_values`, relationships and `dbt_utils` tests
+- **Incremental `merge`** on the main fact model with a **7-day reprocessing window**, so late corrections are picked up without a full refresh
+- **Data tests** declared in YAML: `unique`, `not_null`, `accepted_values`, relationships and `dbt_utils` integrity tests
 - **Source freshness and documentation** via `sources.yml` and model descriptions
-- **Consistent naming** and one-directional lineage (`source → stg → int → mart`)
-
-### Useful commands
-
-```bash
-dbt deps                      # install dbt_utils
-dbt build                     # run models + tests
-dbt build --select +fct_ratings
-dbt docs generate && dbt docs serve
-```
+- **Consistent naming** and one-directional lineage (`source → stg → int → mart`) 
 
 ---
 
-## 📊 Stage 3: Dashboard & semantic layer
+## 📊 Stage 3: Dashboard & Semantic Layer
 
 The dashboard is built with **Evidence Core**, code-based, version-controlled and deployed automatically.
 
 ### Metrics semantic layer
 
-KPIs are defined **once** in YAML under `metrics/` (e.g. `metrics/tv_ratings.yml`) on top of the dbt marts, and reused across every page. This keeps definitions (what counts as an average rating, audience share, etc.) consistent and removes copy-pasted SQL from the dashboard.
+KPIs are defined **once** in YAML under `metrics/` (e.g. `metrics/tv_ratings.yml`) on top of the dbt marts, and reused across every page, so **everyone gets the same numbers**. This keeps definitions consistent and removes copy-pasted SQL from the dashboard.
 
 ```yaml
-# metrics/tv_ratings.yml (illustrative)
 metrics:
-  - name: avg_rating
-    description: Average audience rating
-    expression: avg(rating)
-  - name: avg_share
-    description: Average audience share
-    expression: avg(share)
-```
+  daily_viewers:
+    sql: avg(num_viewers)
+    fmt: num0k
+    label: Viewers
+    description: Average viewers per rating observation for the selected date, season, channel, and show type.
 
-> Replace the snippet above with the actual metric definitions from the repo.
+  daily_viewers_trend:
+    sql: avg(viewers_trend)
+    fmt: num0k
+    label: Viewers Regression Trend
+    description: Regression-based trend in average viewers over time, used to show the underlying direction of audience performance.
+```
 
 ### Pages
 
-- **Overview**: headline KPIs, trend over time, dual-axis bar/line charts
+- **Overview**: headline KPIs, trend over time, dual-axis bar/line charts.
 - **Daily**: day-level performance drill-down
 
 Evidence queries BigQuery at build time, so the published site is fast, static and cheap to host.
@@ -198,100 +191,34 @@ Evidence queries BigQuery at build time, so the published site is fast, static a
 
 Evidence Core runs from a container image (`Dockerfile.vercel`) deployed to **Vercel**. Connection credentials are passed through `EVIDENCE_SOURCE__*` environment variables derived from the GCP service account secret.
 
+### Evidence Agent
+
+> [!NOTE]
+> Studio only — part of Evidence Studio, our hosted platform
+
+This analysis was built with Evidence's Analytics Agent, which answers questions and builds insights from the knowledge in an Evidence project: its reports, dashboards and definitions.
+
+By prompting the agent, I compared audience performance between this season and last year, with the agent computing the comparison from the project's data rather than me writing it by hand.
+
 ---
 
 ## 🔁 CI / CD
+
+To ensure data quality and prevent broken transformations from being merged, the project includes **GitHub Actions CI** that automatically validates changes on every pull request and push to the main branch. 
+
+If any model or test fails, the GitHub Action fails and the pull request is flagged before being merged.
 
 Everything runs on **GitHub Actions**:
 
 | Workflow | Trigger | What it does |
 |---|---|---|
 | `dbt_stg_ci` | Daily schedule / push | Runs `dbt build` (models + tests) against BigQuery, posts result to Slack |
-| Evidence CI | After dbt build succeeds | Runs `evidence validate` to catch broken queries / pages, notifies Slack |
+| `evidence_ci` | After dbt build succeeds | Runs `evidence validate` to catch broken queries / pages, notifies Slack |
 | `evidence_deploy.yml` | `workflow_run` after dbt completes | Rebuilds and deploys the dashboard so it always reflects the latest marts |
 
 ```text
 Daily schedule → dbt build + tests → evidence validate → deploy → Slack alerts
 ```
-
----
-
-## 🚀 Getting started
-
-### Prerequisites
-
-- Python 3.10+, `dbt-bigquery`, Node.js 18+
-- A GCP project with BigQuery, Cloud Functions, Cloud Scheduler and GCS enabled
-- A service account with BigQuery + GCS permissions
-
-### 1. Clone and install
-
-```bash
-git clone https://github.com/jacquuouille/tv-performance.git
-cd tv-performance
-pip install dbt-bigquery
-dbt deps
-npm install
-```
-
-### 2. Configure credentials
-
-```bash
-export GOOGLE_APPLICATION_CREDENTIALS=/path/to/service-account.json
-```
-
-Add your dbt profile (`~/.dbt/profiles.yml`) pointing to your GCP project and dataset.
-
-### 3. Deploy the ingestion function
-
-```bash
-gcloud functions deploy sync-tv-ratings \
-  --region europe-west1 \
-  --runtime python311 \
-  --trigger-http
-```
-
-Then create a Cloud Scheduler job that calls it daily.
-
-### 4. Build the models
-
-```bash
-dbt build
-```
-
-### 5. Run the dashboard locally
-
-```bash
-npm run sources
-npm run dev
-```
-
-### GitHub secrets required
-
-| Secret | Purpose |
-|---|---|
-| GCP service account JSON | dbt + Evidence authentication |
-| `EVIDENCE_SOURCE__*` variables | Evidence BigQuery connection |
-| Slack webhook | CI notifications |
-
----
-
-## 🧠 Design decisions
-
-- **Right-sized infrastructure**: Cloud Function + Scheduler instead of Airflow/Composer.
-- **Parquet archive in GCS**: replayable history and a typed, columnar landing format.
-- **Incremental merge with a lookback window**: absorbs late sheet edits cheaply.
-- **Semantic layer in code**: metrics defined once, reviewed in pull requests.
-- **Dashboards-as-code**: Evidence Core keeps BI logic in Git, tested by CI.
-
----
-
-## 🗺 Roadmap
-
-- [ ] v2 dashboard pages built on `int_primary_channel` and `fct_ratings_by_target`
-- [ ] Source freshness checks wired into Slack alerts
-- [ ] Expand the metrics layer with additional audience-target metrics
-- [ ] dbt docs published alongside the dashboard
 
 ---
 
@@ -314,7 +241,15 @@ For this project, I deliberately did not use it. The pipeline has one source, on
 **Cheap improvements to make first:** add a dbt source freshness check, or a small check that the day's ratings row exists before the models run. This catches a late or forgotten paste without adding any new infrastructure.
 
 
-## 👤 Author
+## 👨‍💻 Author
 
+Jacques Hervochon 
 **Jacques Hervochon** · Senior Data Analyst | Analytics Engineer
-Built with dbt, BigQuery, Evidence and Google Cloud.
+
+🟦 [LinkedIn](https://www.linkedin.com/in/jacques-hervochon-27448898) |
+🔗 [Portfolio](https://jacqueshervochon.carrd.co/#) |
+📆 [Book a call](https://calendly.com/jacqueshervochon/30min)
+
+## 📄 License
+
+This project is licensed under the MIT License.
