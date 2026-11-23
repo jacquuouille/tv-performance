@@ -1,33 +1,31 @@
 # 📺 TV Ratings Analytics Engineering Pipeline: dbt, BigQuery, Python & Evidence Core
 
-**An end-to-end analytics engineering pipeline**: 
+A **live TV dashboard for a French TV show**, built as a **real analytics engineering case**: from the daily ratings being published, to automated ingestion, tested dbt models, a metrics layer and a dashboard that refreshes every day.
+
 - **Automated data ingestion**
 - **Layered dbt modelling**
 - **Governed metrics layer** 
 - **Code-based dashboard**
 
-Daily TV ratings are loaded into **BigQuery** by a scheduled **Cloud Function**, modelled with dbt, defined once in a **metrics semantic layer**, and served through an **Evidence Core** dashboard, with the whole workflow orchestrated and tested through **GitHub Actions**.
-
-
 [![dbt CI](https://img.shields.io/badge/CI-GitHub%20Actions-2088FF?logo=githubactions&logoColor=white)](#-ci--cd)
 [![dbt](https://img.shields.io/badge/dbt-BigQuery-FF694B?logo=dbt&logoColor=white)](#-stage-2-dbt-project)
 [![Evidence](https://img.shields.io/badge/Dashboard-Evidence%20Core-fefae0)](#-stage-3-dashboard--semantic-layer)
 
-👉 Access the dashboard: [Link](https://tv-performance.vercel.app)  
+<img src="assets/dashboard.png" width="100%" />
 
-> [!NOTE]
-> ID: tvadmin
-> PWD: NLfCphXFPpRoVJXPRmQsQVGiapjB20I0
+👉 Access the dashboard: [Link](https://tv-performance.vercel.app)
+
+> [!IMPORTANT]
+> - **Username**: tvadmin
+> - **Password**: NLfCphXFPpRoVJXPRmQsQVGiapjB20I0
 
 ---
 
 ## 🎯 Why this project
 
-I wanted a production-grade analytics stack that one person can own and operate: no manual uploads, no unversioned SQL, no dashboard logic hidden in a BI tool. 
+This project shows **how a single person can own a production-grade analytics stack**. No manual uploads to the warehouse, no unversioned SQL, no dashboard logic buried in a BI tool.
 
-**Every layer is code, tested, scheduled and monitored.**
-
-What it demonstrates:
+**Every layer is code, tested, scheduled and monitored.** 
 
 - **Automated ingestion** into a cloud warehouse (Google Cloud Platform)
 - **Layered dbt modelling** with tests, incremental strategies and documented lineage
@@ -75,7 +73,7 @@ flowchart LR
 **Flow in one sentence:** Sheet → Cloud Function → Parquet in GCS + raw table in BigQuery → dbt (stg → int → marts) → semantic metrics → Evidence dashboard, with GitHub Actions running and monitoring everything.
 
 > [!IMPORTANT]
-> I did not have access to an official TV audience data feed, only the ratings that are made public each day. With a proper feed, there would be no manual step at all, unlike what I did: pasting those figures into a Google Sheet. Rather than let that limit the project, I turned it into an opportunity to **automate the whole ingestion process**, which is why a lightweight sheet sits at the start of the pipeline. 
+> I did not have access to an official TV audience data feed, only the ratings that are made public each day. With a proper feed, there would be **no manual step at all**, unlike what I did: pasting those figures into a Google Sheet. Rather than let that limit the project, I turned it into an opportunity to **automate the whole ingestion process**, which is why a lightweight sheet sits at the start of the pipeline. 
 
 ## 🧰 Tech stack
 
@@ -95,10 +93,11 @@ flowchart LR
 
 ## 📁 Repository structure
 
-> Adjust to match the repo as it stands today.
-
 ```text
 tv-performance/
+├── github/
+│   ├── workflows/           # Actions CI (dbt build & Evidence validate)
+├── assets/           
 ├── cloud_function/          # Ingestion: Sheet → Parquet → GCS → BigQuery
 │   ├── main.py
 │   └── requirements.txt
@@ -106,8 +105,7 @@ tv-performance/
 │   ├── staging/             # stg_*: clean, rename, cast (views)
 │   ├── intermediate/        # int_*: business logic, reusable joins
 │   └── marts/               # fct_* / dim_*: analytics-ready tables
-├── macros/
-├── tests/
+├── tests/                   # Business logic tests
 ├── pages/                   # Evidence dashboard pages (.md)
 ├── metrics/                 # Semantic layer (e.g. tv_ratings.yml)
 ├── connection.yaml          # Evidence → BigQuery connection
@@ -138,7 +136,7 @@ A scheduled ingestion layer replaces what used to be a manual CSV upload script.
 
 ## 🔧 Stage 2: dbt project
 
-The dbt project turns the raw table into trusted, analytics-ready marts through clearly separated layers.
+The dbt project turns the raw table into analytics-ready marts through clearly separated layers.
 
 ```text
  raw (BigQuery source)  →  staging  →  intermediate  →  marts
@@ -188,8 +186,9 @@ metrics:
 
 ### Pages
 
-- **Overview**: headline KPIs, trend over time, dual-axis bar/line charts.
+- **Overview**: headline KPIs, trend over time, dual-axis bar/line charts
 - **Daily**: day-level performance drill-down
+- **Documentation**: a guide to the report pages, with metric definitions
 
 Evidence queries BigQuery at build time, so the published site is fast, static and cheap to host.
 
@@ -205,7 +204,7 @@ Evidence queries BigQuery at build time, so the published site is fast, static a
 </table>
 
 ### Access and security
-When the hosted dashboard is opened for the first time, it asks for a login before showing anything. The dashboard sits behind Vercel's Deployment Protection, using Vercel Authentication: **only people with an authorised Vercel account can open it**.
+When the hosted dashboard is opened for the first time, it asks for a login before showing anything. The dashboard sits behind **Vercel**'s Deployment Protection, using Vercel Authentication: **only people with an authorised Vercel account can open it**.
 
 <table>
   <tr>
@@ -214,7 +213,7 @@ When the hosted dashboard is opened for the first time, it asks for a login befo
     </td>
     <td valign="top">
       <b>🔐 Demo access</b><br><br>
-      <b>ID:</b> <code>tvadmin</code><br>
+      <b>Username:</b> <code>tvadmin</code><br>
       <b>Password:</b> <code>NLfCphXFPpRoVJXPRmQsQVGiapjB20I0</code><br><br>
     </td>
   </tr>
@@ -223,8 +222,6 @@ When the hosted dashboard is opened for the first time, it asks for a login befo
 ### Deployment
 
 Evidence Core runs from a container image (`Dockerfile.vercel`) deployed to **Vercel**. Connection credentials are passed through `EVIDENCE_SOURCE__*` environment variables derived from the GCP service account secret.
-
-[LinkedIn](https://www.linkedin.com/in/jacques-hervochon-27448898)
 
 ### Evidence Agent
 
@@ -272,9 +269,9 @@ Daily schedule → dbt build + tests → evidence validate → deploy → Slack 
 
 The pipeline reports to Slack, so a problem is visible the moment it happens instead of when someone opens the dashboard.
 
-- **dbt build:** the result of the daily run (models and tests) is posted to a Slack channel, success or failure.
-- **Evidence validation and deploy:** a notification is sent when the dashboard checks or deployment fail, so a broken page never goes unnoticed.
-- **How it is wired:** GitHub Actions posts to a Slack incoming webhook, stored as a GitHub secret (see [GitHub secrets required](#github-secrets-required)).
+- **dbt build:** the result of the daily run (models and tests) is posted to a Slack channel, success or failure
+- **Evidence validation and deploy:** a notification is sent when the dashboard checks or deployment fail, so a broken page never goes unnoticed
+- **How it is wired:** GitHub Actions posts to a Slack incoming webhook, stored as a GitHub secret
 
 <table>
   <tr>
@@ -292,22 +289,13 @@ The pipeline reports to Slack, so a problem is visible the moment it happens ins
 ## 🧭 Next steps 
  
 - [ ] **Implement the pipeline in Airflow** to learn it and to prepare for a larger setup. Today Cloud Scheduler and GitHub Actions cover a single source and one daily schedule at very low cost, so Airflow is not needed yet.  
-- [ ] **Use an official feed or API** if access ever becomes available, for example through Airbyte, an open-source tool with ready-made connectors that load data from APIs and files into BigQuery on a schedule, which would replace the sheet and Cloud Function step while the rest of the stack stays unchanged.  
-- [ ] **A "today's row exists" check** before the models run, to stop a stale dashboard from looking up to date.
-- [ ] **Clean up old Vercel container images** after each deploy, so the free-plan image limit is never reached again.
-
-### 4. Dashboard
-
+- [ ] **Use an official feed or API** if access ever becomes available, for example through **Airbyte**. 
 - [ ] **Embed the dashboard** in another site or portal. The access login would then appear inside the embed, so the access model and the page's framing settings need to be decided first.
-- [ ] **v2 pages** built on `int_primary_channel` and `fct_ratings_by_target`.
-- [ ] **Expand the metrics layer** with additional audience-target metrics.
 - [ ] **Publish the dbt docs** alongside the dashboard.
-- [ ] **Agent analytics:** moving to Evidence Studio would allow the Evidence Agent, which is not available in Evidence Core.
 
 
 ## 👨‍💻 Author
 
-Jacques Hervochon 
 **Jacques Hervochon** · Senior Data Analyst | Analytics Engineer
 
 🟦 [LinkedIn](https://www.linkedin.com/in/jacques-hervochon-27448898) |
