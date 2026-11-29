@@ -12,6 +12,9 @@ target/
 gcp-key.json
 *.key
 *.json
+# Allow package management files
+!package.json
+!package-lock.json
 *credentials*
 *secret*
 *backup*
@@ -21,3 +24,4 @@ gcp-key.json
 .env*
 .vercel
 .env*.local
+node_modules/
