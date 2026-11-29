@@ -1,10 +1,14 @@
 {{ config(materialized='table') }}
 
-with ratings as (
+with 
+ratings as (
+
     select * from {{ ref('fct_ratings') }}
+
 ),
 
 unpivoted as (
+
     select
         rating_id,
         season_number,

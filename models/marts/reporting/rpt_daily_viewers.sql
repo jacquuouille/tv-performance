@@ -1,4 +1,6 @@
-with daily as (
+with 
+daily as (
+
     select
         rating_id,
         season_number,
@@ -7,6 +9,7 @@ with daily as (
         channel_name,
         show_type,
         ceil(num_viewers / 100) * 100 as num_viewers
+        
     from {{ ref('fct_ratings') }}
 )
 
