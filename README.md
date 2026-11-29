@@ -11,7 +11,7 @@ A **live TV dashboard for a French TV show**, built as a **real analytics engine
 [![dbt](https://img.shields.io/badge/dbt-BigQuery-FF694B?logo=dbt&logoColor=white)](#-stage-2-dbt-project)
 [![Evidence](https://img.shields.io/badge/Dashboard-Evidence%20Core-fefae0)](#-stage-3-dashboard--semantic-layer)
 
-<img src="assets/dashboard.png" width="100%" />
+<img src="assets/overview_post.png" width="100%" />
 
 👉 Access the dashboard: [Link](https://tv-performance.vercel.app)
 
@@ -72,7 +72,7 @@ flowchart LR
 
 **Flow in one sentence:** Sheet → Cloud Function → Parquet in GCS + raw table in BigQuery → dbt (stg → int → marts) → semantic metrics → Evidence dashboard, with GitHub Actions running and monitoring everything.
 
-> [!IMPORTANT]
+> [!NOTE]
 > I did not have access to an official TV audience data feed, only the ratings that are made public each day. With a proper feed, there would be **no manual step at all**, unlike what I did: pasting those figures into a Google Sheet. Rather than let that limit the project, I turned it into an opportunity to **automate the whole ingestion process**, which is why a lightweight sheet sits at the start of the pipeline. 
 
 ## 🧰 Tech stack
