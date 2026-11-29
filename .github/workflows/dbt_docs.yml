@@ -1,0 +1,32 @@
+name: Publish dbt docs
+on:
+  workflow_run:
+    workflows: ["dbt_stg_ci"]        # the name of your dbt workflow
+    types: [completed]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+jobs:
+  docs:
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: python -m pip install --pre dbt
+      - run: dbt --version
+      # Add the same BigQuery authentication and profile setup as your dbt workflow here
+      - run: dbt deps
+      - run: dbt docs generate --output-dir site
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+      - uses: actions/deploy-pages@v4
