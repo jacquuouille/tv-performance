@@ -1,0 +1,10 @@
+{
+  "name": "tv-performance",
+  "version": "1.0.0",
+  "description": "TV Ratings Analytics Engineering Pipeline with Evidence.dev",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@vercel/analytics": "^1.4.1"
+  }
+}
