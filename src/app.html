@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<link rel="icon" href="%sveltekit.assets%/favicon.png" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		%sveltekit.head%
+		<!-- 
+			Vercel Web Analytics
+			This script enables Vercel's built-in Web Analytics for the Evidence dashboard.
+			No additional configuration is needed - analytics data will appear in the
+			Vercel dashboard once the site receives traffic.
+			Documentation: https://vercel.com/docs/analytics/quickstart
+		-->
+		<script>
+			window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
+		</script>
+		<script defer src="/_vercel/insights/script.js"></script>
+	</head>
+	<body data-sveltekit-preload-data="hover">
+		<div style="display: contents">%sveltekit.body%</div>
+	</body>
+</html>
