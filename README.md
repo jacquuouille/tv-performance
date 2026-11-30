@@ -23,13 +23,13 @@ A **live TV dashboard for a French TV show**, built as a **real analytics engine
 
 ## 🎯 Why this project
 
-This project shows **how a single person can own a production-grade analytics stack**. No manual uploads to the warehouse, no unversioned SQL, no dashboard logic buried in a BI tool.
+This project shows **how a (small) team can own a production-grade analytics stack**. No manual uploads to the warehouse, no unversioned SQL, no dashboard logic buried in a BI tool.
 
 **Every layer is code, tested, scheduled and monitored.** 
 
 - **Automated ingestion** into a cloud warehouse (Google Cloud Platform)
 - **Layered dbt modelling** with tests, incremental strategies and documented lineage
-- **A governed metrics layer** so KPIs are defined once and reused across dashboard pages
+- **A governed metrics layer** so KPIs are defined once and reused across dashboard pages, so **everyone sees the same numbers.**
 - **Dashboards-as-code** with Evidence Core, deployed automatically after each dbt run
 - **CI/CD and alerting** end to end (dbt build → Evidence validation → deploy → Slack)
 
