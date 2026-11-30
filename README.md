@@ -291,7 +291,6 @@ The pipeline reports to Slack, so a problem is visible the moment it happens ins
 - [ ] **Implement the pipeline in Airflow** to learn it and to prepare for a larger setup. Today Cloud Scheduler and GitHub Actions cover a single source and one daily schedule at very low cost, so Airflow is not needed yet.  
 - [ ] **Use an official feed or API** if access ever becomes available, for example through **Airbyte**. 
 - [ ] **Embed the dashboard** in another site or portal. The access login would then appear inside the embed, so the access model and the page's framing settings need to be decided first.
-- [ ] **Publish the dbt docs** alongside the dashboard.
 
 
 ## 👨‍💻 Author
