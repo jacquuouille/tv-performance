@@ -1,15 +1,15 @@
 # 📺 TV Ratings Analytics Engineering Pipeline: dbt, BigQuery, Python & Evidence Core
 
+[![dbt CI](https://img.shields.io/badge/CI-GitHub%20Actions-2088FF?logo=githubactions&logoColor=white)](#-ci--cd)
+[![dbt](https://img.shields.io/badge/dbt-BigQuery-FF694B?logo=dbt&logoColor=white)](#-stage-2-dbt-project)
+[![Evidence](https://img.shields.io/badge/Dashboard-Evidence%20Core-fefae0)](#-stage-3-dashboard--semantic-layer)
+
 A **live TV dashboard for a French TV show**, built as a **real analytics engineering case**: from the daily ratings being published, to automated ingestion, tested dbt models, a metrics layer and a dashboard that refreshes every day.
 
 - **Automated data ingestion**
 - **Layered dbt modelling**
 - **Governed metrics layer** 
 - **Code-based dashboard**
-
-[![dbt CI](https://img.shields.io/badge/CI-GitHub%20Actions-2088FF?logo=githubactions&logoColor=white)](#-ci--cd)
-[![dbt](https://img.shields.io/badge/dbt-BigQuery-FF694B?logo=dbt&logoColor=white)](#-stage-2-dbt-project)
-[![Evidence](https://img.shields.io/badge/Dashboard-Evidence%20Core-fefae0)](#-stage-3-dashboard--semantic-layer)
 
 <img src="assets/overview_post.png" width="100%" />
 
